@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rabbit's Grade 3 Math Quest</title>
+<style>
+  :root {
+    --bg-sky: #e0f2fe;
+    --bg-meadow: #dcfce7;
+    --card-bg: #ffffff;
+    --primary: #f97316;
+    --primary-dark: #ea580c;
+    --secondary: #3b82f6;
+    --accent: #a855f7;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-soft: #e2e8f0;
+    --shadow-lg: 0 14px 30px rgba(15, 23, 42, 0.12);
+    --radius-xl: 24px;
+    --radius-lg: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', 'Comic Sans MS', 'Trebuchet MS', system-ui, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(180deg, var(--bg-sky) 0%, #f0fdf4 60%, var(--bg-meadow) 100%);
+    background-size: cover;
+    background-position: center;
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px;
+  }
+
+  /* Top Navigation Bar */
+  .topbar {
+    width: 100%;
+    max-width: 1120px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border-radius: var(--radius-xl);
+    padding: 12px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow-lg);
+    border: 3px solid #fde68a;
+    margin-bottom: 18px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fb923c, #facc15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 4px 10px rgba(249, 115, 22, 0.3);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    color: #0f172a;
+  }
+
+  .brand span {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .nav-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 10px 16px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: linear-gradient(180deg, #fb923c, #f97316);
+    color: #fff;
+    box-shadow: 0 4px 0 #c2410c;
+  }
+
+  .btn-secondary {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 2px solid #bfdbfe;
+  }
+
+  .btn-purple {
+    background: #f3e8ff;
+    color: #7e22ce;
+    border: 2px solid #e9d5ff;
+  }
+
+  .btn-success {
+    background: linear-gradient(180deg, #4ade80, #22c55e);
+    color: #fff;
+    box-shadow: 0 4px 0 #15803d;
+  }
+
+  .btn-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 2px solid #fecaca;
+  }
+
+  /* Assessment Banner */
+  .assessment-banner {
+    width: 100%;
+    max-width: 1120px;
+    background: linear-gradient(90deg, #7e22ce, #4f46e5);
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 18px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-lg);
+    font-weight: 700;
+  }
+
+  .assessment-banner.active {
+    display: flex;
+  }
+
+  .timer-pill {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Main Layout */
+  .main-grid {
+    width: 100%;
+    max-width: 1120px;
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 900px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: var(--radius-xl);
+    padding: 20px;
+    box-shadow: var(--shadow-lg);
+    border: 3px solid #e2e8f0;
+  }
+
+  .section-title {
+    margin: 0 0 14px 0;
+    font-size: 1.05rem;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Toggle Sliders for Operations */
+  .toggle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f8fafc;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 2px solid #e2e8f0;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .toggle-row.checked {
+    background: #f0fdf4;
+    border-color: #86efac;
+  }
+
+  .op-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+
+  .op-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: #fff;
+  }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 28px;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #cbd5e1;
+    transition: 0.25s;
+    border-radius: 34px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 22px;
+    width: 22px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.25s;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+
+  input:checked + .slider {
+    background-color: #22c55e;
+  }
+
+  input:checked + .slider:before {
+    transform: translateX(22px);
+  }
+
+  input:disabled + .slider {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Difficulty Pills */
+  .diff-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .diff-btn {
+    border: 2px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 14px;
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 700;
+    transition: all 0.15s;
+  }
+
+  .diff-btn small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .diff-btn.active {
+    border-color: #f97316;
+    background: #fff7ed;
+    color: #c2410c;
+    box-shadow: 0 3px 0 #fdba74;
+  }
+
+  .diff-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Mascot Box */
+  .mascot-card {
+    background: linear-gradient(180deg, #fef9c3, #fef08a);
+    border: 3px solid #fde047;
+    border-radius: 20px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .mascot-avatar {
+    width: 110px;
+    height: 110px;
+    margin: 0 auto 8px;
+    background: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 62px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+
+  .mascot-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .mascot-speech {
+    background: #fff;
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #334155;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+
+  /* Arena / Play Area */
+  .arena-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 2px dashed #e2e8f0;
+    margin-bottom: 20px;
+  }
+
+  .stat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .chip {
+    background: #f1f5f9;
+    padding: 8px 14px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .chip img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+  }
+
+  .chip.score { background: #fef3c7; color: #b45309; }
+  .chip.streak { background: #dcfce7; color: #15803d; }
+  .chip.qtime { background: #e0e7ff; color: #3730a3; }
+
+  /* Equation Stage */
+  .equation-stage {
+    min-height: 170px;
+    background: linear-gradient(180deg, #f8fafc, #eff6ff);
+    border: 3px solid #bfdbfe;
+    border-radius: 22px;
+    padding: 24px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    position: relative;
+  }
+
+  .number-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #ffffff;
+    padding: 8px 12px;
+    border-radius: 18px;
+    box-shadow: 0 4px 10px rgba(30, 41, 59, 0.08);
+    border: 2px solid #e2e8f0;
+  }
+
+  .tile-unit {
+    width: 56px;
+    height: 68px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #ffffff, #f1f5f9);
+    border: 2px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.1rem;
+    font-weight: 900;
+    color: #0f172a;
+    box-shadow: 0 3px 0 #cbd5e1;
+  }
+
+  .tile-unit img, .op-unit img {
+    width: 90%;
+    height: 90%;
+    object-fit: contain;
+  }
+
+  .op-unit {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: #fff7ed;
+    border: 2px solid #fed7aa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 900;
+    color: #ea580c;
+  }
+
+  .answer-slot {
+    min-width: 120px;
+    height: 84px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 4px dashed #3b82f6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.2s;
+  }
+
+  .answer-slot.correct {
+    border-style: solid;
+    border-color: #22c55e;
+    background: #f0fdf4;
+    transform: scale(1.04);
+  }
+
+  .answer-slot.wrong {
+    border-style: solid;
+    border-color: #ef4444;
+    background: #fef2f2;
+    animation: shake 0.35s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    50% { transform: translateX(8px); }
+    75% { transform: translateX(-6px); }
+  }
+
+  .clean-readout {
+    text-align: center;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  /* Keypad */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    max-width: 560px;
+    margin: 0 auto 16px;
+  }
+
+  @media (max-width: 600px) {
+    .keypad {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .key-btn {
+    height: 58px;
+    border-radius: 16px;
+    border: 2px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: #1e293b;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #cbd5e1;
+    transition: transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .key-btn:hover {
+    background: #f8fafc;
+    transform: translateY(-2px);
+  }
+
+  .key-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #cbd5e1;
+  }
+
+  .key-btn.action-clear {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+    box-shadow: 0 4px 0 #fca5a5;
+    font-size: 1rem;
+  }
+
+  .key-btn.action-submit {
+    grid-column: span 2;
+    background: linear-gradient(180deg, #4ade80, #22c55e);
+    border-color: #16a34a;
+    color: #fff;
+    box-shadow: 0 4px 0 #15803d;
+    font-size: 1.15rem;
+  }
+
+  /* Feedback Toast */
+  .feedback-bar {
+    min-height: 48px;
+    border-radius: 14px;
+    padding: 10px 16px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .feedback-bar.info { background: #f1f5f9; color: #475569; }
+  .feedback-bar.good { background: #dcfce7; color: #166534; }
+  .feedback-bar.bad { background: #fee2e2; color: #991b1b; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 100;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: #fff;
+    width: 100%;
+    max-width: 780px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+    border: 3px solid #e2e8f0;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+
+  .modal-header h2 {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 640px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-field label {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #334155;
+  }
+
+  .form-field input, .form-field select {
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    font-size: 0.98rem;
+    font-weight: 600;
+  }
+
+  /* Asset Drop Zone */
+  .drop-zone {
+    border: 3px dashed #3b82f6;
+    background: #eff6ff;
+    border-radius: 18px;
+    padding: 22px;
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: 16px;
+    transition: background 0.2s;
+  }
+
+  .drop-zone:hover, .drop-zone.dragover {
+    background: #dbeafe;
+  }
+
+  .asset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .asset-slot {
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 8px;
+    text-align: center;
+    background: #f8fafc;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .asset-slot.mapped {
+    border-color: #22c55e;
+    background: #f0fdf4;
+  }
+
+  .asset-preview {
+    width: 48px;
+    height: 48px;
+    margin: 4px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+  }
+
+  .asset-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .report-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 0.92rem;
+  }
+
+  .report-table th, .report-table td {
+    border: 1px solid #e2e8f0;
+    padding: 8px 10px;
+    text-align: left;
+  }
+
+  .report-table th {
+    background: #f8fafc;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">🐰</div>
+      <div>
+        <h1>Rabbit's Grade 3 Math Quest</h1>
+        <span>Interactive Practice & Teacher Timed Assessments</span>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-purple" id="btnOpenTeacher">🔒 Teacher Assessment</button>
+      <button class="btn btn-secondary" id="btnOpenAssets">🎨 Craftpix Asset Editor (<span id="mappedCount">0</span>)</button>
+      <button class="btn btn-primary" id="btnResetSession">↻ New Practice</button>
+    </div>
+  </header>
+
+  <!-- Active Assessment Banner -->
+  <div class="assessment-banner" id="assessmentBanner">
+    <div>
+      📋 <span id="bannerTitle">Grade 3 Timed Assessment</span> &nbsp;|&nbsp;
+      Question <span id="bannerProgress">1 / 10</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div class="timer-pill" id="assessmentClock">05:00</div>
+      <button class="btn btn-danger" style="padding:6px 12px; font-size:0.85rem;" id="btnEndAssessmentEarly">Finish Now</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="main-grid">
+    <!-- Left Sidebar: Student Controls & Mascot -->
+    <aside class="card">
+      <h2 class="section-title">
+        <span>1. Choose Operations</span>
+        <small style="color:var(--text-muted); font-weight:600;">Toggle Sliders</small>
+      </h2>
+
+      <div class="toggle-list" id="opToggleList">
+        <div class="toggle-row checked" data-op="add">
+          <span class="op-label"><span class="op-badge" style="background:#22c55e;">+</span> Addition</span>
+          <label class="switch">
+            <input type="checkbox" id="chkAdd" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row checked" data-op="sub">
+          <span class="op-label"><span class="op-badge" style="background:#3b82f6;">−</span> Subtraction</span>
+          <label class="switch">
+            <input type="checkbox" id="chkSub" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row checked" data-op="mul">
+          <span class="op-label"><span class="op-badge" style="background:#f97316;">×</span> Multiplication</span>
+          <label class="switch">
+            <input type="checkbox" id="chkMul" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row checked" data-op="div">
+          <span class="op-label"><span class="op-badge" style="background:#a855f7;">÷</span> Division</span>
+          <label class="switch">
+            <input type="checkbox" id="chkDiv" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <h2 class="section-title">
+        <span>2. Difficulty Level</span>
+      </h2>
+      <div class="diff-group" id="diffGroup">
+        <button class="diff-btn active" data-diff="easy">
+          Easy
+          <small>1.0× pts</small>
+        </button>
+        <button class="diff-btn" data-diff="medium">
+          Medium
+          <small>1.5× pts</small>
+        </button>
+        <button class="diff-btn" data-diff="hard">
+          Hard
+          <small>2.0× pts</small>
+        </button>
+      </div>
+
+      <!-- Rabbit Mascot -->
+      <div class="mascot-card">
+        <div class="mascot-avatar" id="mascotAvatar">🐰</div>
+        <div class="mascot-speech" id="mascotSpeech">
+          Pick your math operations and solve the equation!
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Arena: Question & Keypad -->
+    <section class="card">
+      <div class="arena-header">
+        <div class="stat-chips">
+          <div class="chip score" id="chipScore">⭐ Score: 0</div>
+          <div class="chip streak" id="chipStreak">🔥 Streak: 0</div>
+          <div class="chip qtime" id="chipQTime">⏱️ 0.0s</div>
+        </div>
+        <div style="font-weight:700; color:var(--text-muted); font-size:0.9rem;" id="modeIndicator">
+          Student Practice Mode
+        </div>
+      </div>
+
+      <!-- Equation Tiles -->
+      <div class="equation-stage" id="equationStage"></div>
+
+      <!-- Clean Numeric Readout -->
+      <div class="clean-readout" id="cleanReadout"></div>
+
+      <!-- On-Screen Number Pad -->
+      <div class="keypad" id="keypad">
+        <button class="key-btn" data-digit="1">1</button>
+        <button class="key-btn" data-digit="2">2</button>
+        <button class="key-btn" data-digit="3">3</button>
+        <button class="key-btn" data-digit="4">4</button>
+        <button class="key-btn" data-digit="5">5</button>
+        <button class="key-btn action-clear" id="btnBackspace">⌫ Back</button>
+
+        <button class="key-btn" data-digit="6">6</button>
+        <button class="key-btn" data-digit="7">7</button>
+        <button class="key-btn" data-digit="8">8</button>
+        <button class="key-btn" data-digit="9">9</button>
+        <button class="key-btn" data-digit="0">0</button>
+        <button class="key-btn action-clear" id="btnClear">Clear</button>
+
+        <button class="key-btn action-submit" id="btnSubmit" style="grid-column: span 6;">✓ Check Answer (Enter)</button>
+      </div>
+
+      <div class="feedback-bar info" id="feedbackBar">
+        Type your answer using the number buttons or your keyboard!
+      </div>
+    </section>
+  </main>
+
+  <!-- Teacher Controlled Assessment Modal -->
+  <div class="modal-backdrop" id="teacherModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>👩‍🏫 Teacher Controlled Timed Assessment</h2>
+        <button class="btn btn-secondary" id="btnCloseTeacher">✕ Close</button>
+      </div>
+
+      <div id="teacherPinGate" style="display:none; margin-bottom:16px; background:#fefce8; padding:14px; border-radius:14px; border:2px solid #fde047;">
+        <p style="margin:0 0 8px; font-weight:700;">Enter Teacher PIN to unlock settings:</p>
+        <div style="display:flex; gap:8px;">
+          <input type="password" id="pinVerifyInput" placeholder="PIN" style="padding:8px 12px; border-radius:10px; border:2px solid #cbd5e1;" />
+          <button class="btn btn-primary" id="btnUnlockPin">Unlock</button>
+        </div>
+      </div>
+
+      <div id="teacherControlsBody">
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Assessment Title</label>
+            <input type="text" id="tTitle" value="Grade 3 Weekly Math Check" />
+          </div>
+          <div class="form-field">
+            <label>Student Name (Optional)</label>
+            <input type="text" id="tStudent" placeholder="e.g., Jordan M." />
+          </div>
+          <div class="form-field">
+            <label>Time Limit (Minutes)</label>
+            <input type="number" id="tMinutes" min="1" max="60" value="5" />
+          </div>
+          <div class="form-field">
+            <label>Number of Questions</label>
+            <input type="number" id="tCount" min="3" max="50" value="10" />
+          </div>
+          <div class="form-field">
+            <label>Locked Difficulty Level</label>
+            <select id="tDiff">
+              <option value="easy">Easy (1.0× Multiplier)</option>
+              <option value="medium" selected>Medium (1.5× Multiplier)</option>
+              <option value="hard">Hard (2.0× Multiplier)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Teacher PIN (Optional Lock)</label>
+            <input type="password" id="tPin" placeholder="Leave blank for no PIN" />
+          </div>
+        </div>
+
+        <div class="form-field" style="margin-bottom:18px;">
+          <label>Included Operations for Assessment</label>
+          <div style="display:flex; flex-wrap:wrap; gap:14px; background:#f8fafc; padding:12px; border-radius:14px; border:2px solid #e2e8f0;">
+            <label><input type="checkbox" id="tOpAdd" checked /> Addition (+)</label>
+            <label><input type="checkbox" id="tOpSub" checked /> Subtraction (−)</label>
+            <label><input type="checkbox" id="tOpMul" checked /> Multiplication (×)</label>
+            <label><input type="checkbox" id="tOpDiv" checked /> Division (÷)</label>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button class="btn btn-secondary" id="btnSaveTeacherConfig">Save Settings</button>
+          <button class="btn btn-success" id="btnStartAssessment">🚀 Start Timed Assessment</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assessment Results Modal -->
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🏆 Assessment Summary Report</h2>
+        <button class="btn btn-secondary" id="btnCloseReport">✕ Close</button>
+      </div>
+      <div id="reportSummary"></div>
+    </div>
+  </div>
+
+  <!-- Craftpix Asset Drop-In Editor Modal -->
+  <div class="modal-backdrop" id="assetModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🎨 Craftpix Asset Drop-In Editor</h2>
+        <button class="btn btn-secondary" id="btnCloseAssets">✕ Close</button>
+      </div>
+
+      <p style="margin-top:0; color:var(--text-muted); font-size:0.92rem;">
+        Select or drag-and-drop your downloaded PNG/SVG files from the <strong>Free Kids Math Game UI Kit</strong>.
+        Files are auto-mapped by filename (e.g., <code>0.png</code>–<code>20.png</code>, <code>plus.png</code>, <code>minus.png</code>, <code>multiply.png</code>, <code>divide.png</code>, <code>equals.png</code>, <code>rabbit_happy.png</code>, <code>star.png</code>, <code>bg.png</code>).
+      </p>
+
+      <div class="drop-zone" id="dropZone">
+        <strong>📂 Drag & Drop PNG/SVG files here or click to browse</strong>
+        <div style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Supports bulk multi-file selection • Saved automatically in your browser</div>
+        <input type="file" id="assetFileInput" multiple accept="image/*" style="display:none;" />
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong>Mapped Asset Slots</strong>
+        <button class="btn btn-danger" style="padding:6px 12px; font-size:0.85rem;" id="btnClearAssets">Clear All Custom Assets</button>
+      </div>
+
+      <div class="asset-grid" id="assetGrid"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  /* =========================================================
+     1. STATE & STORAGE
+  ========================================================= */
+  const STORAGE_ASSETS = 'rabbit_math_g3_assets_v1';
+  const STORAGE_TEACHER = 'rabbit_math_g3_teacher_v1';
+
+  const ASSET_SLOTS = [
+    ...Array.from({ length: 21 }, (_, i) => ({ key: `num_${i}`, label: `Number ${i}`, fallback: `${i}` })),
+    { key: 'op_add', label: 'Plus (+)', fallback: '+' },
+    { key: 'op_sub', label: 'Minus (−)', fallback: '−' },
+    { key: 'op_mul', label: 'Multiply (×)', fallback: '×' },
+    { key: 'op_div', label: 'Divide (÷)', fallback: '÷' },
+    { key: 'op_eq', label: 'Equals (=)', fallback: '=' },
+    { key: 'rabbit_idle', label: 'Rabbit Idle', fallback: '🐰' },
+    { key: 'rabbit_thinking', label: 'Rabbit Thinking', fallback: '🤔' },
+    { key: 'rabbit_happy', label: 'Rabbit Happy', fallback: '🥳' },
+    { key: 'rabbit_pointing', label: 'Rabbit Hint', fallback: '👉' },
+    { key: 'icon_star', label: 'Star Icon', fallback: '⭐' },
+    { key: 'icon_trophy', label: 'Trophy Icon', fallback: '🏆' },
+    { key: 'bg_main', label: 'Background', fallback: '🌄' }
+  ];
+
+  let assets = {};
+  try {
+    assets = JSON.parse(localStorage.getItem(STORAGE_ASSETS) || '{}');
+  } catch (e) {
+    assets = {};
+  }
+
+  let teacherConfig = {
+    title: 'Grade 3 Weekly Math Check',
+    student: '',
+    minutes: 5,
+    count: 10,
+    diff: 'medium',
+    pin: '',
+    ops: { add: true, sub: true, mul: true, div: true }
+  };
+  try {
+    const savedT = JSON.parse(localStorage.getItem(STORAGE_TEACHER) || 'null');
+    if (savedT) teacherConfig = { ...teacherConfig, ...savedT };
+  } catch (e) {}
+
+  const state = {
+    ops: { add: true, sub: true, mul: true, div: true },
+    diff: 'easy',
+    score: 0,
+    streak: 0,
+    currentQ: null,
+    userInput: '',
+    attempts: 0,
+    qStartTime: performance.now(),
+    qTimerInterval: null,
+    locked: false,
+    // Assessment state
+    isAssessment: false,
+    assessTimeLeft: 0,
+    assessTimerInterval: null,
+    assessIndex: 0,
+    assessTotal: 10,
+    assessHistory: []
+  };
+
+  /* =========================================================
+     2. ASSET RENDERING HELPERS
+  ========================================================= */
+  function applyBackgroundAsset() {
+    if (assets.bg_main) {
+      document.body.style.backgroundImage = `url("${assets.bg_main}")`;
+    } else {
+      document.body.style.backgroundImage = '';
+    }
+  }
+
+  function renderNumberTiles(numVal) {
+    const str = String(numVal);
+    const wrap = document.createElement('div');
+    wrap.className = 'number-group';
+
+    // Use direct 0-20 tile if mapped, otherwise compose digit tiles
+    const directKey = `num_${numVal}`;
+    if (numVal >= 0 && numVal <= 20 && assets[directKey]) {
+      const unit = document.createElement('div');
+      unit.className = 'tile-unit';
+      const img = document.createElement('img');
+      img.src = assets[directKey];
+      img.alt = str;
+      unit.appendChild(img);
+      wrap.appendChild(unit);
+      return wrap;
+    }
+
+    for (const ch of str) {
+      const unit = document.createElement('div');
+      unit.className = 'tile-unit';
+      const dKey = `num_${ch}`;
+      if (assets[dKey]) {
+        const img = document.createElement('img');
+        img.src = assets[dKey];
+        img.alt = ch;
+        unit.appendChild(img);
+      } else {
+        unit.textContent = ch;
+      }
+      wrap.appendChild(unit);
+    }
+    return wrap;
+  }
+
+  function renderOperatorTile(opKey, symbolChar) {
+    const unit = document.createElement('div');
+    unit.className = 'op-unit';
+    if (assets[opKey]) {
+      const img = document.createElement('img');
+      img.src = assets[opKey];
+      img.alt = symbolChar;
+      unit.appendChild(img);
+    } else {
+      unit.textContent = symbolChar;
+    }
+    return unit;
+  }
+
+  function setMascot(mood, message) {
+    const avatar = document.getElementById('mascotAvatar');
+    const speech = document.getElementById('mascotSpeech');
+    const map = {
+      idle: { key: 'rabbit_idle', emoji: '🐰' },
+      thinking: { key: 'rabbit_thinking', emoji: '🤔' },
+      happy: { key: 'rabbit_happy', emoji: '🥳' },
+      pointing: { key: 'rabbit_pointing', emoji: '👉' }
+    };
+    const chosen = map[mood] || map.idle;
+    if (assets[chosen.key]) {
+      avatar.innerHTML = `<img src="${assets[chosen.key]}" alt="Rabbit Mascot" />`;
+    } else {
+      avatar.textContent = chosen.emoji;
+    }
+    if (message) speech.textContent = message;
+  }
+
+  /* =========================================================
+     3. GRADE 3 QUESTION GENERATOR
+  ========================================================= */
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function generateQuestion() {
+    const activeOps = Object.entries(state.ops)
+      .filter(([, enabled]) => enabled)
+      .map(([op]) => op);
+
+    const pool = activeOps.length ? activeOps : ['add'];
+    const op = pool[randInt(0, pool.length - 1)];
+    const diff = state.diff;
+
+    let a = 0, b = 0, answer = 0, symbol = '+';
+
+    if (op === 'add') {
+      symbol = '+';
+      if (diff === 'easy') {
+        a = randInt(5, 35);
+        b = randInt(3, 25);
+      } else if (diff === 'medium') {
+        a = randInt(18, 75);
+        b = randInt(14, 65);
+      } else {
+        a = randInt(125, 480);
+        b = randInt(85, 390);
+      }
+      answer = a + b;
+    } else if (op === 'sub') {
+      symbol = '−';
+      if (diff === 'easy') {
+        b = randInt(3, 20);
+        answer = randInt(4, 30);
+      } else if (diff === 'medium') {
+        b = randInt(15, 58);
+        answer = randInt(12, 65);
+      } else {
+        b = randInt(75, 340);
+        answer = randInt(60, 420);
+      }
+      a = b + answer;
+    } else if (op === 'mul') {
+      symbol = '×';
+      if (diff === 'easy') {
+        const easyFactors = [2, 3, 4, 5, 10];
+        a = easyFactors[randInt(0, easyFactors.length - 1)];
+        b = randInt(1, 10);
+      } else if (diff === 'medium') {
+        a = randInt(3, 10);
+        b = randInt(3, 10);
+      } else {
+        a = randInt(6, 12);
+        b = randInt(6, 12);
+      }
+      answer = a * b;
+    } else if (op === 'div') {
+      symbol = '÷';
+      if (diff === 'easy') {
+        const divisors = [2, 5, 10];
+        b = divisors[randInt(0, divisors.length - 1)];
+        answer = randInt(1, 10);
+      } else if (diff === 'medium') {
+        b = randInt(3, 10);
+        answer = randInt(2, 10);
+      } else {
+        b = randInt(6, 12);
+        answer = randInt(4, 12);
+      }
+      a = b * answer;
+    }
+
+    return { op, symbol, a, b, answer, diff };
+  }
+
+  /* =========================================================
+     4. STAGE RENDERING & INPUT HANDLING
+  ========================================================= */
+  function loadNextQuestion() {
+    state.currentQ = generateQuestion();
+    state.userInput = '';
+    state.attempts = 0;
+    state.locked = false;
+    state.qStartTime = performance.now();
+
+    renderEquationStage();
+    setFeedback('Type your answer using the number buttons or your keyboard!', 'info');
+    setMascot('thinking', 'Take your time and solve for the missing number!');
+  }
+
+  function renderEquationStage(statusClass = '') {
+    const stage = document.getElementById('equationStage');
+    stage.innerHTML = '';
+    const q = state.currentQ;
+
+    stage.appendChild(renderNumberTiles(q.a));
+    stage.appendChild(renderOperatorTile(`op_${q.op}`, q.symbol));
+    stage.appendChild(renderNumberTiles(q.b));
+    stage.appendChild(renderOperatorTile('op_eq', '='));
+
+    const ansSlot = document.createElement('div');
+    ansSlot.className = `answer-slot ${statusClass}`.trim();
+
+    if (state.userInput.length === 0) {
+      const placeholder = document.createElement('span');
+      placeholder.style.fontSize = '2rem';
+      placeholder.style.fontWeight = '900';
+      placeholder.style.color = '#93c5fd';
+      placeholder.textContent = '?';
+      ansSlot.appendChild(placeholder);
+    } else {
+      const numVal = parseInt(state.userInput, 10);
+      // Render digit tiles for user's typed answer
+      for (const ch of state.userInput) {
+        const unit = document.createElement('div');
+        unit.className = 'tile-unit';
+        const dKey = `num_${ch}`;
+        if (assets[dKey]) {
+          const img = document.createElement('img');
+          img.src = assets[dKey];
+          img.alt = ch;
+          unit.appendChild(img);
+        } else {
+          unit.textContent = ch;
+        }
+        ansSlot.appendChild(unit);
+      }
+      void numVal;
+    }
+
+    stage.appendChild(ansSlot);
+
+    // Clean numeric readout alongside tiles
+    const typedDisplay = state.userInput.length ? state.userInput : '?';
+    document.getElementById('cleanReadout').textContent =
+      `Clean Equation:  ${q.a}  ${q.symbol}  ${q.b}  =  ${typedDisplay}`;
+  }
+
+  function appendDigit(d) {
+    if (state.locked) return;
+    if (state.userInput.length >= 4) return;
+    if (state.userInput === '0') {
+      state.userInput = d;
+    } else {
+      state.userInput += d;
+    }
+    renderEquationStage();
+  }
+
+  function backspaceDigit() {
+    if (state.locked) return;
+    state.userInput = state.userInput.slice(0, -1);
+    renderEquationStage();
+  }
+
+  function clearDigits() {
+    if (state.locked) return;
+    state.userInput = '';
+    renderEquationStage();
+  }
+
+  function setFeedback(text, kind) {
+    const bar = document.getElementById('feedbackBar');
+    bar.className = `feedback-bar ${kind}`;
+    bar.textContent = text;
+  }
+
+  function updateStatChips() {
+    const starPrefix = assets.icon_star
+      ? `<img src="${assets.icon_star}" alt="star" />`
+      : '⭐';
+    document.getElementById('chipScore').innerHTML = `${starPrefix} Score: ${state.score}`;
+    document.getElementById('chipStreak').textContent = `🔥 Streak: ${state.streak}`;
+  }
+
+  /* =========================================================
+     5. SCORING ENGINE (ACCURACY + TIME + DIFFICULTY)
+  ========================================================= */
+  function calculatePoints(elapsedSec, attempts, diff) {
+    const multMap = { easy: 1.0, medium: 1.5, hard: 2.0 };
+    const targetSecMap = { easy: 12, medium: 16, hard: 22 };
+
+    const mult = multMap[diff] || 1.0;
+    const basePts = Math.round(100 * mult);
+
+    // Accuracy bonus: 50 on first try, -20 per retry (min 0)
+    const accuracyBonus = Math.max(0, 50 - attempts * 20);
+
+    // Speed bonus: up to 50 pts if answered within target window
+    const targetSec = targetSecMap[diff] || 15;
+    const ratio = Math.max(0, Math.min(1, (targetSec - elapsedSec) / targetSec));
+    const speedBonus = Math.round(ratio * 50);
+
+    return {
+      total: basePts + accuracyBonus + speedBonus,
+      basePts,
+      accuracyBonus,
+      speedBonus
+    };
+  }
+
+  function checkAnswer() {
+    if (state.locked || state.userInput.length === 0) return;
+
+    const guess = parseInt(state.userInput, 10);
+    const q = state.currentQ;
+    const elapsedSec = (performance.now() - state.qStartTime) / 1000;
+
+    if (guess === q.answer) {
+      state.locked = true;
+      const pts = calculatePoints(elapsedSec, state.attempts, q.diff);
+      state.score += pts.total;
+      state.streak += 1;
+      updateStatChips();
+
+      renderEquationStage('correct');
+      setFeedback(
+        `🎉 Awesome! +${pts.total} pts (Base ${pts.basePts} + Accuracy ${pts.accuracyBonus} + Speed ${pts.speedBonus})`,
+        'good'
+      );
+      setMascot('happy', `Spot on! ${q.a} ${q.symbol} ${q.b} = ${q.answer}!`);
+
+      if (state.isAssessment) {
+        state.assessHistory.push({
+          equation: `${q.a} ${q.symbol} ${q.b}`,
+          answer: q.answer,
+          attempts: state.attempts + 1,
+          timeSec: elapsedSec.toFixed(1),
+          points: pts.total,
+          correct: true
+        });
+        state.assessIndex += 1;
+        updateAssessmentBanner();
+      }
+
+      setTimeout(() => {
+        if (state.isAssessment && state.assessIndex >= state.assessTotal) {
+          finishAssessment('Completed all assessment questions!');
+        } else {
+          loadNextQuestion();
+        }
+      }, 1150);
+    } else {
+      state.attempts += 1;
+      state.streak = 0;
+      updateStatChips();
+      renderEquationStage('wrong');
+      setFeedback(`Not quite (${guess}). Try again!`, 'bad');
+      setMascot('pointing', `Oops! Double-check ${q.a} ${q.symbol} ${q.b} and try again.`);
+      state.userInput = '';
+      setTimeout(() => {
+        if (!state.locked) renderEquationStage();
+      }, 550);
+    }
+  }
+
+  /* =========================================================
+     6. STUDENT TOGGLES & DIFFICULTY CONTROLS
+  ========================================================= */
+  function syncToggleUI() {
+    const map = [
+      ['chkAdd', 'add'],
+      ['chkSub', 'sub'],
+      ['chkMul', 'mul'],
+      ['chkDiv', 'div']
+    ];
+    map.forEach(([id, op]) => {
+      const el = document.getElementById(id);
+      el.checked = !!state.ops[op];
+      el.disabled = state.isAssessment;
+      const row = el.closest('.toggle-row');
+      row.classList.toggle('checked', el.checked);
+    });
+
+    document.querySelectorAll('#diffGroup .diff-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.diff === state.diff);
+      btn.disabled = state.isAssessment;
+    });
+  }
+
+  ['chkAdd', 'chkSub', 'chkMul', 'chkDiv'].forEach(id => {
+    document.getElementById(id).addEventListener('change', (e) => {
+      if (state.isAssessment) return;
+      const op = e.target.closest('.toggle-row').dataset.op;
+      const nextState = { ...state.ops, [op]: e.target.checked };
+      // Ensure at least one operation stays enabled
+      if (!Object.values(nextState).some(Boolean)) {
+        e.target.checked = true;
+        setFeedback('At least one math operation must stay active!', 'bad');
+        return;
+      }
+      state.ops = nextState;
+      syncToggleUI();
+      loadNextQuestion();
+    });
+  });
+
+  document.querySelectorAll('#diffGroup .diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.isAssessment) return;
+      state.diff = btn.dataset.diff;
+      syncToggleUI();
+      loadNextQuestion();
+    });
+  });
+
+  document.getElementById('btnResetSession').addEventListener('click', () => {
+    if (state.isAssessment) return;
+    state.score = 0;
+    state.streak = 0;
+    updateStatChips();
+    loadNextQuestion();
+  });
+
+  /* =========================================================
+     7. TEACHER CONTROLLED TIMED ASSESSMENT
+  ========================================================= */
+  function populateTeacherForm() {
+    document.getElementById('tTitle').value = teacherConfig.title;
+    document.getElementById('tStudent').value = teacherConfig.student || '';
+    document.getElementById('tMinutes').value = teacherConfig.minutes;
+    document.getElementById('tCount').value = teacherConfig.count;
+    document.getElementById('tDiff').value = teacherConfig.diff;
+    document.getElementById('tPin').value = teacherConfig.pin || '';
+    document.getElementById('tOpAdd').checked = !!teacherConfig.ops.add;
+    document.getElementById('tOpSub').checked = !!teacherConfig.ops.sub;
+    document.getElementById('tOpMul').checked = !!teacherConfig.ops.mul;
+    document.getElementById('tOpDiv').checked = !!teacherConfig.ops.div;
+  }
+
+  function readTeacherForm() {
+    const ops = {
+      add: document.getElementById('tOpAdd').checked,
+      sub: document.getElementById('tOpSub').checked,
+      mul: document.getElementById('tOpMul').checked,
+      div: document.getElementById('tOpDiv').checked
+    };
+    if (!Object.values(ops).some(Boolean)) {
+      ops.add = true;
+    }
+    teacherConfig = {
+      title: document.getElementById('tTitle').value.trim() || 'Grade 3 Math Assessment',
+      student: document.getElementById('tStudent').value.trim(),
+      minutes: Math.max(1, Math.min(60, parseInt(document.getElementById('tMinutes').value, 10) || 5)),
+      count: Math.max(3, Math.min(50, parseInt(document.getElementById('tCount').value, 10) || 10)),
+      diff: document.getElementById('tDiff').value,
+      pin: document.getElementById('tPin').value.trim(),
+      ops
+    };
+    localStorage.setItem(STORAGE_TEACHER, JSON.stringify(teacherConfig));
+  }
+
+  document.getElementById('btnOpenTeacher').addEventListener('click', () => {
+    populateTeacherForm();
+    const gate = document.getElementById('teacherPinGate');
+    const body = document.getElementById('teacherControlsBody');
+    if (teacherConfig.pin) {
+      gate.style.display = 'block';
+      body.style.display = 'none';
+      document.getElementById('pinVerifyInput').value = '';
+    } else {
+      gate.style.display = 'none';
+      body.style.display = 'block';
+    }
+    document.getElementById('teacherModal').classList.add('open');
+  });
+
+  document.getElementById('btnUnlockPin').addEventListener('click', () => {
+    const entered = document.getElementById('pinVerifyInput').value.trim();
+    if (entered === teacherConfig.pin) {
+      document.getElementById('teacherPinGate').style.display = 'none';
+      document.getElementById('teacherControlsBody').style.display = 'block';
+    } else {
+      alert('Incorrect Teacher PIN.');
+    }
+  });
+
+  document.getElementById('btnCloseTeacher').addEventListener('click', () => {
+    document.getElementById('teacherModal').classList.remove('open');
+  });
+
+  document.getElementById('btnSaveTeacherConfig').addEventListener('click', () => {
+    readTeacherForm();
+    alert('Teacher assessment settings saved!');
+  });
+
+  function formatClock(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function updateAssessmentBanner() {
+    document.getElementById('bannerTitle').textContent =
+      teacherConfig.student ? `${teacherConfig.title} (${teacherConfig.student})` : teacherConfig.title;
+    document.getElementById('bannerProgress').textContent =
+      `${Math.min(state.assessIndex + 1, state.assessTotal)} / ${state.assessTotal}`;
+    document.getElementById('assessmentClock').textContent = formatClock(state.assessTimeLeft);
+  }
+
+  document.getElementById('btnStartAssessment').addEventListener('click', () => {
+    readTeacherForm();
+    document.getElementById('teacherModal').classList.remove('open');
+
+    state.isAssessment = true;
+    state.ops = { ...teacherConfig.ops };
+    state.diff = teacherConfig.diff;
+    state.score = 0;
+    state.streak = 0;
+    state.assessIndex = 0;
+    state.assessTotal = teacherConfig.count;
+    state.assessHistory = [];
+    state.assessTimeLeft = teacherConfig.minutes * 60;
+
+    syncToggleUI();
+    updateStatChips();
+    document.getElementById('assessmentBanner').classList.add('active');
+    document.getElementById('modeIndicator').textContent = '🔒 Timed Assessment Active';
+    document.getElementById('btnResetSession').disabled = true;
+    updateAssessmentBanner();
+
+    clearInterval(state.assessTimerInterval);
+    state.assessTimerInterval = setInterval(() => {
+      state.assessTimeLeft -= 1;
+      updateAssessmentBanner();
+      if (state.assessTimeLeft <= 0) {
+        finishAssessment('Time is up!');
+      }
+    }, 1000);
+
+    loadNextQuestion();
+  });
+
+  document.getElementById('btnEndAssessmentEarly').addEventListener('click', () => {
+    finishAssessment('Assessment finished early.');
+  });
+
+  function finishAssessment(reason) {
+    clearInterval(state.assessTimerInterval);
+    state.isAssessment = false;
+    document.getElementById('assessmentBanner').classList.remove('active');
+    document.getElementById('modeIndicator').textContent = 'Student Practice Mode';
+    document.getElementById('btnResetSession').disabled = false;
+    syncToggleUI();
+
+    const solved = state.assessHistory.length;
+    const firstTryCount = state.assessHistory.filter(r => r.attempts === 1).length;
+    const accuracyPct = solved ? Math.round((firstTryCount / solved) * 100) : 0;
+
+    let rowsHtml = state.assessHistory.map((item, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td><strong>${item.equation} = ${item.answer}</strong></td>
+        <td>${item.attempts}</td>
+        <td>${item.timeSec}s</td>
+        <td>+${item.points}</td>
+      </tr>
+    `).join('');
+
+    if (!rowsHtml) {
+      rowsHtml = `<tr><td colspan="5" style="text-align:center;">No questions were completed before the timer ended.</td></tr>`;
+    }
+
+    document.getElementById('reportSummary').innerHTML = `
+      <p style="font-weight:700; color:#4f46e5; margin-top:0;">${reason}</p>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px;">
+        <div class="chip score" style="justify-content:center;">⭐ Total Score: ${state.score}</div>
+        <div class="chip streak" style="justify-content:center;">✅ Solved: ${solved} / ${state.assessTotal}</div>
+        <div class="chip qtime" style="justify-content:center;">🎯 1st-Try Accuracy: ${accuracyPct}%</div>
+      </div>
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Equation</th>
+            <th>Attempts</th>
+            <th>Time</th>
+            <th>Points</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+
+    document.getElementById('reportModal').classList.add('open');
+    loadNextQuestion();
+  }
+
+  document.getElementById('btnCloseReport').addEventListener('click', () => {
+    document.getElementById('reportModal').classList.remove('open');
+  });
+
+  /* =========================================================
+     8. CRAFTPIX ASSET DROP-IN EDITOR
+  ========================================================= */
+  function detectSlotFromFilename(filename) {
+    const clean = filename.toLowerCase().replace(/\.[^/.]+$/, '');
+
+    // Operators
+    if (/(plus|add|\+)/.test(clean)) return 'op_add';
+    if (/(minus|sub|-)/.test(clean) && !/num/.test(clean)) return 'op_sub';
+    if (/(mult|times|x)/.test(clean) && !/box|text/.test(clean)) return 'op_mul';
+    if (/(div|divide)/.test(clean)) return 'op_div';
+    if (/(equal|eq|=)/.test(clean)) return 'op_eq';
+
+    // Rabbit states
+    if (/rabbit|bunny|mascot|character/.test(clean)) {
+      if (/happy|win|celebrat|joy/.test(clean)) return 'rabbit_happy';
+      if (/think|count|wonder/.test(clean)) return 'rabbit_thinking';
+      if (/point|hint|help/.test(clean)) return 'rabbit_pointing';
+      return 'rabbit_idle';
+    }
+
+    // Rewards & Backgrounds
+    if (/star/.test(clean)) return 'icon_star';
+    if (/trophy|cup|medal/.test(clean)) return 'icon_trophy';
+    if (/bg|background|meadow|forest|sky/.test(clean)) return 'bg_main';
+
+    // Numbers 0 - 20
+    const numMatch = clean.match(/(?:^|[^0-9])(20|1[0-9]|[0-9])(?:[^0-9]|$)/);
+    if (numMatch) {
+      return `num_${parseInt(numMatch[1], 10)}`;
+    }
+
+    return null;
+  }
+
+  function renderAssetGrid() {
+    const grid = document.getElementById('assetGrid');
+    grid.innerHTML = '';
+    let mapped = 0;
+
+    ASSET_SLOTS.forEach(slot => {
+      const hasImg = !!assets[slot.key];
+      if (hasImg) mapped += 1;
+
+      const card = document.createElement('div');
+      card.className = `asset-slot ${hasImg ? 'mapped' : ''}`;
+      card.innerHTML = `
+        <div>${slot.label}</div>
+        <div class="asset-preview">
+          ${hasImg ? `<img src="${assets[slot.key]}" alt="${slot.label}" />` : `<span style="font-size:1.35rem;">${slot.fallback}</span>`}
+        </div>
+        <label style="cursor:pointer; color:#2563eb; text-decoration:underline; font-size:0.75rem;">
+          ${hasImg ? 'Replace' : 'Upload'}
+          <input type="file" accept="image/*" data-slot="${slot.key}" style="display:none;" />
+        </label>
+      `;
+      grid.appendChild(card);
+    });
+
+    document.getElementById('mappedCount').textContent = mapped;
+
+    grid.querySelectorAll('input[type="file"]').forEach(inp => {
+      inp.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const slotKey = e.target.dataset.slot;
+        const reader = new FileReader();
+        reader.onload = () => {
+          assets[slotKey] = reader.result;
+          saveAssets();
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+  }
+
+  function saveAssets() {
+    try {
+      localStorage.setItem(STORAGE_ASSETS, JSON.stringify(assets));
+    } catch (e) {
+      alert('Browser storage limit reached for large images. Consider using smaller PNG/SVG files.');
+    }
+    applyBackgroundAsset();
+    renderAssetGrid();
+    updateStatChips();
+    renderEquationStage();
+    setMascot('idle');
+  }
+
+  function handleBulkFiles(fileList) {
+    const files = Array.from(fileList);
+    if (!files.length) return;
+    let remaining = files.length;
+
+    files.forEach(file => {
+      const slotKey = detectSlotFromFilename(file.name);
+      if (!slotKey) {
+        remaining -= 1;
+        if (remaining === 0) saveAssets();
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        assets[slotKey] = reader.result;
+        remaining -= 1;
+        if (remaining === 0) saveAssets();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  const dropZone = document.getElementById('dropZone');
+  const assetFileInput = document.getElementById('assetFileInput');
+
+  dropZone.addEventListener('click', () => assetFileInput.click());
+  assetFileInput.addEventListener('change', (e) => handleBulkFiles(e.target.files));
+
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    handleBulkFiles(e.dataTransfer.files);
+  });
+
+  document.getElementById('btnOpenAssets').addEventListener('click', () => {
+    renderAssetGrid();
+    document.getElementById('assetModal').classList.add('open');
+  });
+
+  document.getElementById('btnCloseAssets').addEventListener('click', () => {
+    document.getElementById('assetModal').classList.remove('open');
+  });
+
+  document.getElementById('btnClearAssets').addEventListener('click', () => {
+    assets = {};
+    localStorage.removeItem(STORAGE_ASSETS);
+    saveAssets();
+  });
+
+  /* =========================================================
+     9. KEYPAD, KEYBOARD & LIVE QUESTION TIMER
+  ========================================================= */
+  document.querySelectorAll('#keypad .key-btn[data-digit]').forEach(btn => {
+    btn.addEventListener('click', () => appendDigit(btn.dataset.digit));
+  });
+  document.getElementById('btnBackspace').addEventListener('click', backspaceDigit);
+  document.getElementById('btnClear').addEventListener('click', clearDigits);
+  document.getElementById('btnSubmit').addEventListener('click', checkAnswer);
+
+  window.addEventListener('keydown', (e) => {
+    if (document.querySelector('.modal-backdrop.open')) return;
+    if (e.key >= '0' && e.key <= '9') {
+      appendDigit(e.key);
+    } else if (e.key === 'Backspace') {
+      e.preventDefault();
+      backspaceDigit();
+    } else if (e.key === 'Escape') {
+      clearDigits();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      checkAnswer();
+    }
+  });
+
+  state.qTimerInterval = setInterval(() => {
+    if (!state.locked) {
+      const sec = ((performance.now() - state.qStartTime) / 1000).toFixed(1);
+      document.getElementById('chipQTime').textContent = `⏱️ ${sec}s`;
+    }
+  }, 100);
+
+  /* =========================================================
+     10. BOOTSTRAP
+  ========================================================= */
+  applyBackgroundAsset();
+  renderAssetGrid();
+  syncToggleUI();
+  updateStatChips();
+  loadNextQuestion();
+})();
+</script>
+</body>
+</html>
