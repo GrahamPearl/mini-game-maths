@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Rabbit's Grade 3 Math Quest</title>
+<title>Rabbit's Math Quest · Grades 3–5</title>
 <style>
   :root {
     --bg-sky: #e0f2fe;
@@ -750,6 +750,24 @@
   .report-table th {
     background: #f8fafc;
   }
+
+  .tile-unit.dot{width:26px}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;background:#fff;padding:8px 14px;border-radius:18px;border:2px solid #e2e8f0;font-size:2rem;font-weight:900;box-shadow:0 4px 10px rgba(30,41,59,.08)}
+  .frac .bar{width:100%;height:4px;background:#0f172a;margin:4px 0;border-radius:2px}
+  .lbl{font-weight:800;color:#475569;font-size:1.1rem}
+  .key-btn:disabled{opacity:.35;cursor:not-allowed}
+  .tabs{display:flex;gap:8px;margin-bottom:14px}
+  .tab-btn{border:2px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:8px 14px;font-weight:800;cursor:pointer}
+  .tab-btn.on{background:#f3e8ff;border-color:#a855f7;color:#7e22ce}
+  .heat{width:100%;border-collapse:separate;border-spacing:4px;font-size:.88rem}
+  .heat th{font-size:.78rem;color:#475569}
+  .heat td{padding:10px 6px;border-radius:10px;text-align:center;font-weight:800}
+  .heat td.hc{cursor:pointer}.heat td.hc:hover{outline:3px solid #a855f7}
+  .lg{display:inline-block;padding:2px 8px;border-radius:8px;margin-left:6px;font-weight:700;font-size:.75rem;color:#334155}
+  .star-btn{font-size:2.2rem;background:none;border:none;cursor:pointer;color:#cbd5e1}.star-btn.on{color:#f59e0b}
+  .rchip{border:2px solid #e2e8f0;background:#f8fafc;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
+  .rchip.on{background:#dcfce7;border-color:#22c55e;color:#166534}
+  .fb-item{border:2px solid #e2e8f0;border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:.9rem}
 </style>
 </head>
 <body>
@@ -757,15 +775,19 @@
   <!-- Top Bar -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-badge">🐰</div>
+      <div class="brand-badge" id="brandBadge">🐰</div>
       <div>
-        <h1>Rabbit's Grade 3 Math Quest</h1>
+        <h1>Rabbit's Math Quest · Grades 3–5</h1>
         <span>Interactive Practice & Teacher Timed Assessments</span>
       </div>
     </div>
     <div class="nav-actions">
       <button class="btn btn-purple" id="btnOpenTeacher">🔒 Teacher Assessment</button>
       <button class="btn btn-secondary" id="btnOpenAssets">🎨 Craftpix Asset Editor (<span id="mappedCount">0</span>)</button>
+      <button class="btn btn-secondary" id="btnLogout">👤 Log in</button>
+      <button class="btn btn-secondary" id="btnAvatar" style="display:none">🎨 Avatar</button>
+      <button class="btn btn-secondary" id="btnSend" style="display:none">📤 Send to teacher</button>
+      <button class="btn btn-success" id="btnReflect">💬 Finish &amp; Reflect</button>
       <button class="btn btn-primary" id="btnResetSession">↻ New Practice</button>
     </div>
   </header>
@@ -823,10 +845,17 @@
             <span class="slider"></span>
           </label>
         </div>
+        <div class="toggle-row checked" data-op="frac"><span class="op-label"><span class="op-badge" style="background:#ec4899;">½</span> Fractions &amp; Decimals</span><label class="switch"><input type="checkbox" id="chkFrac" checked /><span class="slider"></span></label></div>
+        <div class="toggle-row checked" data-op="ord"><span class="op-label"><span class="op-badge" style="background:#14b8a6;font-size:.8rem;">( )</span> Order of Ops &amp; Algebra</span><label class="switch"><input type="checkbox" id="chkOrd" checked /><span class="slider"></span></label></div>
       </div>
 
-      <h2 class="section-title">
-        <span>2. Difficulty Level</span>
+      <h2 class="section-title"><span>2. Grade Level</span></h2>
+      <div class="diff-group" id="gradeGroup">
+        <button class="diff-btn active" data-grade="3">Grade 3<small>Foundations</small></button>
+        <button class="diff-btn" data-grade="4">Grade 4<small>Multi-digit</small></button>
+        <button class="diff-btn" data-grade="5">Grade 5<small>Decimals</small></button>
+      </div>
+      <h2 class="section-title"><span>3. Difficulty Level</span>
       </h2>
       <div class="diff-group" id="diffGroup">
         <button class="diff-btn active" data-diff="easy">
@@ -887,7 +916,8 @@
         <button class="key-btn" data-digit="0">0</button>
         <button class="key-btn action-clear" id="btnClear">Clear</button>
 
-        <button class="key-btn action-submit" id="btnSubmit" style="grid-column: span 6;">✓ Check Answer (Enter)</button>
+        <button class="key-btn" id="btnDot">.</button>
+        <button class="key-btn action-submit" id="btnSubmit" style="grid-column: span 5;">✓ Check Answer (Enter)</button>
       </div>
 
       <div class="feedback-bar info" id="feedbackBar">
@@ -913,6 +943,8 @@
       </div>
 
       <div id="teacherControlsBody">
+        <div class="tabs"><button class="tab-btn on" id="tabBtnSetup">⚙️ Assessment Setup</button><button class="tab-btn" id="tabBtnHeat">📊 Skill Heatmap &amp; Feedback</button><button class="tab-btn" id="tabBtnStu">🎓 Students</button><button class="tab-btn" id="tabBtnRep">📑 Reports</button></div>
+        <div id="tabSetup">
         <div class="form-grid">
           <div class="form-field">
             <label>Assessment Title</label>
@@ -940,7 +972,7 @@
           </div>
           <div class="form-field">
             <label>Teacher PIN (Optional Lock)</label>
-            <input type="password" id="tPin" placeholder="Leave blank for no PIN" />
+            <input type="password" id="tPin" placeholder="Leave blank for no PIN" /></div><div class="form-field"><label>Grade Level</label><select id="tGrade"><option value="3">Grade 3</option><option value="4">Grade 4</option><option value="5">Grade 5</option></select>
           </div>
         </div>
 
@@ -951,12 +983,69 @@
             <label><input type="checkbox" id="tOpSub" checked /> Subtraction (−)</label>
             <label><input type="checkbox" id="tOpMul" checked /> Multiplication (×)</label>
             <label><input type="checkbox" id="tOpDiv" checked /> Division (÷)</label>
+            <label><input type="checkbox" id="tOpFrac" checked /> Fractions/Decimals</label>
+            <label><input type="checkbox" id="tOpOrd" checked /> Order of Operations</label>
           </div>
         </div>
 
         <div style="display:flex; justify-content:flex-end; gap:10px;">
           <button class="btn btn-secondary" id="btnSaveTeacherConfig">Save Settings</button>
           <button class="btn btn-success" id="btnStartAssessment">🚀 Start Timed Assessment</button>
+        </div>
+        </div>
+        <div id="tabStu" style="display:none">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;">
+            <label style="font-weight:700">Play session (5–10 min) <input type="number" id="sessMin" min="5" max="10" style="width:64px;padding:6px;border-radius:10px;border:2px solid #cbd5e1"></label>
+            <span style="color:#64748b;font-size:.85rem">then a 10-second eye break</span>
+          </div>
+          <div class="form-grid" style="grid-template-columns:repeat(3,1fr);">
+            <div class="form-field"><label>Admin No.</label><input id="sId"></div>
+            <div class="form-field"><label>First name</label><input id="sFirst"></div>
+            <div class="form-field"><label>Last name</label><input id="sLast"></div>
+            <div class="form-field"><label>Grade (3–5)</label><select id="sGrade"><option>3</option><option>4</option><option>5</option></select></div>
+            <div class="form-field"><label>PIN / password</label><input id="sPin"></div>
+            <div class="form-field"><label>Email (optional)</label><input id="sEmail"></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <button class="btn btn-success" id="btnSaveStu">💾 Add / Save student</button>
+            <button class="btn btn-secondary" id="btnClearForm">New</button>
+            <button class="btn btn-purple" id="btnUploadRoster">📂 Upload CSV / Excel</button>
+            <button class="btn btn-secondary" id="btnRosterOut">⬇ Class file for student devices</button>
+            <input type="file" id="rosterFile" accept=".csv,.xlsx,.xls,.json" style="display:none">
+          </div>
+          <div style="overflow-x:auto"><table class="report-table"><thead><tr><th>Admin</th><th>Name</th><th>Gr</th><th>PIN</th><th>Email</th><th>Level</th><th>Domain pin</th><th></th></tr></thead><tbody id="stuBody"></tbody></table></div>
+        </div>
+        <div id="tabRep" style="display:none">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+            <select id="repStu" style="padding:8px 10px;border-radius:10px;border:2px solid #cbd5e1"></select>
+            <button class="btn btn-primary" id="btnRepStu">⬇ Result of student</button>
+            <button class="btn btn-primary" id="btnRepClass">⬇ Result of class</button>
+            <button class="btn btn-secondary" id="btnPrint">🖨 Print class report</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <button class="btn btn-danger" id="btnClrStu">Clear selected student's results</button>
+            <button class="btn btn-danger" id="btnClrClass">Clear all class results</button>
+          </div>
+          <div id="classTbl" style="overflow-x:auto"></div>
+          <h3 style="margin:16px 0 6px">📥 Collect student results</h3>
+          <input type="file" id="impRes" accept=".json" multiple>
+          <textarea id="impCode" rows="2" placeholder="…or paste a results code here" style="width:100%;margin-top:6px;border:2px solid #cbd5e1;border-radius:10px;padding:8px"></textarea>
+          <div style="display:flex;gap:8px;margin-top:6px;"><button class="btn btn-secondary" id="btnImpCode">Import code</button>
+            <button class="btn btn-secondary" id="btnBackup">💾 Full backup</button><button class="btn btn-secondary" id="btnRestore">♻ Restore backup</button>
+            <input type="file" id="restoreFile" accept=".json" style="display:none"></div>
+        </div>
+        <div id="tabHeat" style="display:none">
+          <p style="margin:0 0 8px;font-size:.85rem;color:#64748b;">Mastery = first-try accuracy. Overall Accuracy = correct answers ÷ all attempts. Tap any cell for a drill-down.
+            <span class="lg" style="background:#fecdd3">&lt;60% Needs Intervention</span><span class="lg" style="background:#fde68a">60–79% Developing</span><span class="lg" style="background:#a7f3d0">80–100% Mastered</span><span class="lg" style="background:#e2e8f0">No data</span></p>
+          <select id="heatStu" style="padding:6px 10px;border-radius:10px;border:2px solid #cbd5e1;margin-bottom:8px"></select>
+          <div style="overflow-x:auto" id="heatGrid"></div>
+          <div id="drill"></div>
+          <h3 style="margin:18px 0 8px;">💬 Student Feedback Feed</h3>
+          <div id="fbFeed"></div>
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;">
+            <button class="btn btn-secondary" id="btnExportCsv">⬇ Export CSV Report</button>
+            <button class="btn btn-danger" id="btnClearData">🗑 Clear Analytics Data</button>
+          </div>
         </div>
       </div>
     </div>
@@ -972,6 +1061,43 @@
       <div id="reportSummary"></div>
     </div>
   </div>
+
+  <!-- Student Check-In Modal -->
+  <div class="modal-backdrop" id="checkinModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-header"><h2>🐰 How did it go?</h2></div>
+      <p style="font-weight:700;margin-top:0;">How confident did you feel about these math skills?</p>
+      <div id="starRow" style="text-align:center;margin-bottom:12px;"><button class="star-btn" data-s="1">★</button><button class="star-btn" data-s="2">★</button><button class="star-btn" data-s="3">★</button><button class="star-btn" data-s="4">★</button><button class="star-btn" data-s="5">★</button></div>
+      <p style="font-weight:700;">What fits? (pick any)</p>
+      <div id="chipRow" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <button class="rchip">Felt super easy!</button><button class="rchip">Needed more time</button><button class="rchip">Tricky carrying/borrowing</button><button class="rchip">Multiplication/Division facts</button><button class="rchip">Fractions or decimals</button><button class="rchip">Order of operations</button>
+      </div>
+      <textarea id="ckNote" maxlength="200" rows="3" placeholder="Tell your teacher what helped you or what felt tricky" style="width:100%;border:2px solid #cbd5e1;border-radius:12px;padding:10px;font-size:.95rem;"></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;"><button class="btn btn-secondary" id="btnCkSkip">Skip</button><button class="btn btn-success" id="btnCkSave">Save &amp; Send to Teacher</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="loginModal" style="z-index:250">
+    <div class="modal" style="max-width:420px;text-align:center;">
+      <h2 style="margin-top:0">🐰 Student Login</h2>
+      <div class="form-field" style="text-align:left;margin-bottom:10px"><label>Admin No.</label><input id="lgId" autocomplete="off"></div>
+      <div class="form-field" style="text-align:left;margin-bottom:10px"><label>PIN</label><input id="lgPin" type="password" autocomplete="off"></div>
+      <div id="lgMsg" style="color:#b91c1c;font-weight:700;min-height:22px"></div>
+      <button class="btn btn-success" id="btnLogin" style="width:100%;justify-content:center">Let's play!</button>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;">
+        <button class="btn btn-secondary" id="btnLoadClass">📂 Load class file</button>
+        <button class="btn btn-purple" id="btnLgTeacher">🔒 Teacher</button>
+        <button class="btn btn-secondary" id="btnGuest">Guest</button>
+        <input type="file" id="classFile" accept=".json,.csv,.xlsx,.xls" style="display:none">
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="avatarModal"><div class="modal" style="max-width:460px;text-align:center;">
+    <h2 style="margin-top:0">🎨 My Avatar</h2><div id="avEmoji"></div><p style="font-weight:700">Background</p><div id="avColor"></div>
+    <button class="btn btn-success" id="btnAvDone" style="margin-top:12px">Done</button></div></div>
+  <div class="modal-backdrop" id="eyeModal" style="z-index:300"><div class="modal" style="max-width:460px;text-align:center;">
+    <h2 style="margin-top:0">👀 Eye break!</h2><p style="font-weight:700">Look at something far away and blink slowly.</p>
+    <div id="eyeCount" style="font-size:4rem;font-weight:900;color:#7e22ce">10</div></div></div>
 
   <!-- Craftpix Asset Drop-In Editor Modal -->
   <div class="modal-backdrop" id="assetModal">
@@ -1001,6 +1127,7 @@
     </div>
   </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (() => {
   /* =========================================================
@@ -1098,7 +1225,7 @@
     for (const ch of str) {
       const unit = document.createElement('div');
       unit.className = 'tile-unit';
-      const dKey = `num_${ch}`;
+      const dKey = `num_${ch}`; if (ch === '.') unit.classList.add('dot');
       if (assets[dKey]) {
         const img = document.createElement('img');
         img.src = assets[dKey];
@@ -1151,151 +1278,226 @@
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
 
-  function generateQuestion() {
-    const activeOps = Object.entries(state.ops)
-      .filter(([, enabled]) => enabled)
-      .map(([op]) => op);
+function $(id) { return document.getElementById(id); }
+  Object.assign(state, { grade: 3, sessionId: Date.now(), wrongs: [], tags: [],
+    ops: { add: true, sub: true, mul: true, div: true, frac: true, ord: true } });
+  teacherConfig.ops = { add: true, sub: true, mul: true, div: true, frac: true, ord: true, ...teacherConfig.ops };
+  teacherConfig.grade = teacherConfig.grade || 3;
 
-    const pool = activeOps.length ? activeOps : ['add'];
-    const op = pool[randInt(0, pool.length - 1)];
-    const diff = state.diff;
+  const STORAGE_LOG = 'rabbit_math_analytics_v1';
+  function loadLog() {
+    try {
+      const L = JSON.parse(localStorage.getItem(STORAGE_LOG) || 'null');
+      if (L && Array.isArray(L.records)) return { v: 1, records: L.records, reflections: L.reflections || [] };
+    } catch (e) {}
+    return { v: 1, records: [], reflections: [] };
+  }
+  function saveLog(L) { try { localStorage.setItem(STORAGE_LOG, JSON.stringify(L)); } catch (e) {} }
 
-    let a = 0, b = 0, answer = 0, symbol = '+';
+  const T_PV = 'Place Value / Decimal Shift', T_OP = 'Operation Mix-Up',
+        T_ORD = 'Order of Operations / Relational', T_SLIP = 'Calculation / Fact Slip';
+  const r = randInt, pick = a => a[r(0, a.length - 1)], R = x => Math.round(x * 100) / 100;
+  const evalE = e => R(Function('return ' + e.join(' ').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-'))());
+  const ltrE = e => {
+    const t = e.filter(x => x !== '(' && x !== ')'); let v = t[0];
+    for (let i = 1; i < t.length; i += 2) { const o = t[i], n = t[i + 1];
+      v = o === '+' ? v + n : o === '−' ? v - n : o === '×' ? v * n : v / n; }
+    return R(v);
+  };
 
-    if (op === 'add') {
-      symbol = '+';
-      if (diff === 'easy') {
-        a = randInt(5, 35);
-        b = randInt(3, 25);
-      } else if (diff === 'medium') {
-        a = randInt(18, 75);
-        b = randInt(14, 65);
-      } else {
-        a = randInt(125, 480);
-        b = randInt(85, 390);
+  const GEN = {
+    add(g, d) {
+      let x, y;
+      if (g === 3) { x = r(10, [45, 99, 499][d]); y = r(10, [45, 99, 480][d]); }
+      else if (g === 4) { x = r(1000, [3500, 4500, 5000][d]); y = r(1000, [3500, 4500, 4900][d]); }
+      else { x = d ? r(101, 999) / 100 : r(11, 99) / 10; y = (d && r(0, 1)) ? r(101, 999) / 100 : r(11, 99) / 10; }
+      return { tokens: [x, '+', y, '=', '?'], answer: R(x + y), nums: [x, y] };
+    },
+    sub(g, d) {
+      let a, b;
+      if (g === 3 && d && r(0, 1)) { a = r(2, 9) * 100; b = r(11, 99); }   // regroup across zeros
+      else { const p = GEN.add(g, d).nums; b = p[0]; a = R(p[0] + p[1]); }
+      return { tokens: [a, '−', b, '=', '?'], answer: R(a - b), nums: [a, b] };
+    },
+    mul(g, d) {
+      let a, b;
+      if (g === 3) {
+        const m = [5, 10, 12][d]; a = r(2, m); b = r(2, m); const p = a * b;
+        return r(0, 2) === 0 ? { tokens: [a, '×', '?', '=', p], answer: b, nums: [a, p] }
+                             : { tokens: [a, '×', b, '=', '?'], answer: p, nums: [a, b] };
       }
-      answer = a + b;
-    } else if (op === 'sub') {
-      symbol = '−';
-      if (diff === 'easy') {
-        b = randInt(3, 20);
-        answer = randInt(4, 30);
-      } else if (diff === 'medium') {
-        b = randInt(15, 58);
-        answer = randInt(12, 65);
-      } else {
-        b = randInt(75, 340);
-        answer = randInt(60, 420);
+      if (g === 4) { if (d === 2 || (d === 1 && r(0, 1))) { a = r(11, 39); b = r(11, 29); } else { a = r(12, 99); b = r(2, 9); } }
+      else if (d === 0 || r(0, 1)) { a = r(11, 99) / 10; b = r(2, 9); }
+      else { a = r(101, [300, 500, 999][d]); b = r(11, [25, 49, 99][d]); }
+      return { tokens: [a, '×', b, '=', '?'], answer: R(a * b), nums: [a, b] };
+    },
+    div(g, d) {
+      let b, q;
+      if (g === 3) { b = r(2, [5, 10, 12][d]); q = r(2, [10, 12, 12][d]); }
+      else if (g === 4) { b = r(2, 9); q = r([10, 20, 60][d], [30, 70, 110][d]); }
+      else if (d && r(0, 1)) { b = 2 * r(6, 24); q = r(2, 40) + 0.5; }
+      else { b = r(11, [19, 29, 49][d]); q = r(5, [30, 60, 99][d]); }
+      const a = R(b * q);
+      return { tokens: [a, '÷', b, '=', '?'], answer: q, nums: [a, b] };
+    },
+    frac(g, d) {
+      if (g === 3) {
+        const n = r(4, [8, 10, 12][d]), x = r(1, n - 3), y = r(1, n - x - 1);
+        return r(0, 1) ? { tokens: [x + '/' + n, '+', '?/' + n, '=', (x + y) + '/' + n], answer: y }
+                       : { tokens: [(x + y) + '/' + n, '−', '?/' + n, '=', x + '/' + n], answer: y };
       }
-      a = b + answer;
-    } else if (op === 'mul') {
-      symbol = '×';
-      if (diff === 'easy') {
-        const easyFactors = [2, 3, 4, 5, 10];
-        a = easyFactors[randInt(0, easyFactors.length - 1)];
-        b = randInt(1, 10);
-      } else if (diff === 'medium') {
-        a = randInt(3, 10);
-        b = randInt(3, 10);
-      } else {
-        a = randInt(6, 12);
-        b = randInt(6, 12);
+      if (g === 4) {
+        if (r(0, 1)) { const b = pick([2, 3, 4, 5]), a = r(1, b - 1), k = r(2, [4, 6, 10][d]);
+          return { tokens: [a + '/' + b, '=', '?/' + (b * k)], answer: a * k }; }
+        if (r(0, 1)) { const t = r(1, 9); return { tokens: [t + '/10', '=', '?'], answer: t / 10 }; }
+        const h = r(11, 99); return { tokens: [h + '/100', '=', '?'], answer: R(h / 100) };
       }
-      answer = a * b;
-    } else if (op === 'div') {
-      symbol = '÷';
-      if (diff === 'easy') {
-        const divisors = [2, 5, 10];
-        b = divisors[randInt(0, divisors.length - 1)];
-        answer = randInt(1, 10);
-      } else if (diff === 'medium') {
-        b = randInt(3, 10);
-        answer = randInt(2, 10);
-      } else {
-        b = randInt(6, 12);
-        answer = randInt(4, 12);
+      if (r(0, 2) === 0) { const n = r(101, 999);
+        return { tokens: ['Round', String(n / 100), 'to tenths', '=', '?'], answer: Math.round(n / 10) / 10 }; }
+      const b = pick([2, 3, 4, 5]), k = pick([2, 3, 4]), dn = b * k, a = r(1, b - 1), c = r(1, dn - 1);
+      return (r(0, 1) && a * k > c)
+        ? { tokens: [a + '/' + b, '−', c + '/' + dn, '=', '?/' + dn], answer: a * k - c }
+        : { tokens: [a + '/' + b, '+', c + '/' + dn, '=', '?/' + dn], answer: a * k + c };
+    },
+    ord(g, d) {
+      const m = [6, 9, 12][d];
+      if (g === 3) {
+        const a = r(5, 20), c = r(5, 20), e = r(2, 15), ans = c + e - a;
+        if (ans < 1) return GEN.ord(g, d);
+        return { tokens: [a, '+', '?', '=', c, '+', e], answer: ans, rel: [c, a + c, e] };
       }
-      a = b * answer;
+      let e;
+      if (g === 4) { const a = r(2, m), b = r(2, m), c = r(2, 20);
+        e = pick([['(', a, '×', b, ')', '+', c], [c, '+', '(', a, '×', b, ')'], [a, '×', '(', b, '+', c, ')']]); }
+      else { const b = r(2, m), c = r(2, m), a = (b + c) * r(2, 9), f = r(2, 9), h = r(2, m), i = r(2, m);
+        e = pick([[a, '÷', '(', b, '+', c, ')', '×', f], ['(', h, '+', i, ')', '×', f, '−', r(1, h)], [h, '+', i, '×', '(', b + c, '−', c, ')']]); }
+      return { tokens: [...e, '=', '?'], answer: evalE(e), ltr: ltrE(e) };
     }
+  };
 
-    return { op, symbol, a, b, answer, diff };
+  function generateQuestion() {
+    const pool = Object.keys(state.ops).filter(k => state.ops[k]);
+    const dom = pool.length ? pick(pool) : 'add';
+    const d = { easy: 0, medium: 1, hard: 2 }[state.diff] || 0;
+    const q = GEN[dom](state.grade, d);
+    q.tokens = q.tokens.map(String);
+    q.domain = dom; q.grade = state.grade; q.diff = state.diff;
+    q.text = q.tokens.join(' ');
+    q.decimal = !Number.isInteger(q.answer) || q.tokens.some(t => t.includes('.'));
+    return q;
   }
 
-  /* =========================================================
-     4. STAGE RENDERING & INPUT HANDLING
-  ========================================================= */
+  function classify(q, gs) {
+    const a = q.answer;
+    if ((a !== 0 && gs !== 0 && [10, 100, 1000, 0.1, 0.01].some(f => Math.abs(gs / a - f) < 1e-6)) ||
+        [10, 100, 1000].some(f => Math.abs(Math.abs(gs - a) - f) < 1e-6)) return T_PV;
+    if ((q.rel && q.rel.includes(gs)) || (q.ltr !== undefined && q.ltr !== a && gs === q.ltr)) return T_ORD;
+    if (q.nums) { const [x, y] = q.nums;
+      if ([x + y, Math.abs(x - y), x * y, y ? x / y : NaN].some(v => R(v) === gs && R(v) !== a)) return T_OP; }
+    return T_SLIP;
+  }
+
+  function logAttempt(q, sec) {
+    const L = loadLog();
+    L.records.push({ ts: Date.now(), session: state.sessionId, mode: state.isAssessment ? 'assessment' : 'practice',
+      student: state.student ? state.student.id : (state.isAssessment ? (teacherConfig.student || '') : ''), level: state.student ? (state.student.lock || state.student.level) : 0, grade: q.grade, domain: q.domain, diff: q.diff,
+      eq: q.text.replace('?', q.answer), q: q.text, ans: q.answer, elapsed: +sec.toFixed(1), attempts: state.attempts + 1,
+      firstTry: state.attempts === 0, errors: state.tags.slice(), wrong: state.wrongs.slice() });
+    if (L.records.length > 3000) L.records.splice(0, L.records.length - 3000);
+    saveLog(L);
+  }
+
   function loadNextQuestion() {
+    applyLevel();
     state.currentQ = generateQuestion();
     state.userInput = '';
-    state.attempts = 0;
+    state.attempts = 0; state.wrongs = []; state.tags = [];
     state.locked = false;
     state.qStartTime = performance.now();
-
     renderEquationStage();
     setFeedback('Type your answer using the number buttons or your keyboard!', 'info');
     setMascot('thinking', 'Take your time and solve for the missing number!');
   }
 
+  const SYM = { '+': 'op_add', '−': 'op_sub', '×': 'op_mul', '÷': 'op_div', '=': 'op_eq' };
+
+  function makeSlot(cls) {
+    const s = document.createElement('div');
+    s.className = ('answer-slot ' + (cls || '')).trim();
+    if (!state.userInput) {
+      const p = document.createElement('span');
+      p.style.cssText = 'font-size:2rem;font-weight:900;color:#93c5fd';
+      p.textContent = '?'; s.appendChild(p);
+    } else {
+      for (const ch of state.userInput) {
+        const u = document.createElement('div');
+        u.className = 'tile-unit' + (ch === '.' ? ' dot' : '');
+        const k = assets['num_' + ch];
+        if (k) { const i = document.createElement('img'); i.src = k; i.alt = ch; u.appendChild(i); }
+        else u.textContent = ch;
+        s.appendChild(u);
+      }
+    }
+    return s;
+  }
+
+  function fracEl(t, cls) {
+    const [n, d] = t.split('/');
+    const w = document.createElement('div'); w.className = 'frac';
+    const top = n === '?' ? makeSlot(cls) : Object.assign(document.createElement('span'), { textContent: n });
+    const bar = document.createElement('div'); bar.className = 'bar';
+    w.append(top, bar, Object.assign(document.createElement('span'), { textContent: d }));
+    return w;
+  }
+
   function renderEquationStage(statusClass = '') {
-    const stage = document.getElementById('equationStage');
+    const stage = $('equationStage');
     stage.innerHTML = '';
     const q = state.currentQ;
-
-    stage.appendChild(renderNumberTiles(q.a));
-    stage.appendChild(renderOperatorTile(`op_${q.op}`, q.symbol));
-    stage.appendChild(renderNumberTiles(q.b));
-    stage.appendChild(renderOperatorTile('op_eq', '='));
-
-    const ansSlot = document.createElement('div');
-    ansSlot.className = `answer-slot ${statusClass}`.trim();
-
-    if (state.userInput.length === 0) {
-      const placeholder = document.createElement('span');
-      placeholder.style.fontSize = '2rem';
-      placeholder.style.fontWeight = '900';
-      placeholder.style.color = '#93c5fd';
-      placeholder.textContent = '?';
-      ansSlot.appendChild(placeholder);
-    } else {
-      const numVal = parseInt(state.userInput, 10);
-      // Render digit tiles for user's typed answer
-      for (const ch of state.userInput) {
-        const unit = document.createElement('div');
-        unit.className = 'tile-unit';
-        const dKey = `num_${ch}`;
-        if (assets[dKey]) {
-          const img = document.createElement('img');
-          img.src = assets[dKey];
-          img.alt = ch;
-          unit.appendChild(img);
-        } else {
-          unit.textContent = ch;
-        }
-        ansSlot.appendChild(unit);
-      }
-      void numVal;
-    }
-
-    stage.appendChild(ansSlot);
-
-    // Clean numeric readout alongside tiles
-    const typedDisplay = state.userInput.length ? state.userInput : '?';
-    document.getElementById('cleanReadout').textContent =
-      `Clean Equation:  ${q.a}  ${q.symbol}  ${q.b}  =  ${typedDisplay}`;
+    q.tokens.forEach(t => {
+      if (t === '?') stage.appendChild(makeSlot(statusClass));
+      else if (SYM[t]) stage.appendChild(renderOperatorTile(SYM[t], t));
+      else if (/^[\d.]+$/.test(t)) stage.appendChild(renderNumberTiles(t));
+      else if (/^(\?|\d+)\/\d+$/.test(t)) stage.appendChild(fracEl(t, statusClass));
+      else if (/^[()]$/.test(t)) {
+        const u = document.createElement('div'); u.className = 'op-unit';
+        u.style.cssText = 'width:36px;background:#f1f5f9;border-color:#cbd5e1;color:#475569';
+        u.textContent = t; stage.appendChild(u);
+      } else { const l = document.createElement('span'); l.className = 'lbl'; l.textContent = t; stage.appendChild(l); }
+    });
+    const typed = state.userInput || '?';
+    $('cleanReadout').textContent = 'Clean Equation:  ' +
+      q.tokens.map(t => t === '?' ? typed : t.startsWith('?/') ? typed + t.slice(1) : t).join('  ');
+    $('btnDot').disabled = !q.decimal;
   }
+
+  function syncGrade() {
+    document.querySelectorAll('#gradeGroup .diff-btn').forEach(b => {
+      b.classList.toggle('active', +b.dataset.grade === state.grade);
+      b.disabled = state.isAssessment;
+    });
+  }
+  document.querySelectorAll('#gradeGroup .diff-btn').forEach(b => b.addEventListener('click', () => {
+    if (state.isAssessment || state.student) return;
+    state.grade = +b.dataset.grade; syncToggleUI(); loadNextQuestion();
+  }));
+  $('btnDot').addEventListener('click', () => appendDigit('.'));
 
   function appendDigit(d) {
     if (state.locked) return;
-    if (state.userInput.length >= 4) return;
-    if (state.userInput === '0') {
-      state.userInput = d;
+    if (d === '.') {
+      if (!state.currentQ.decimal || state.userInput.includes('.')) return;
+      if (!state.userInput) state.userInput = '0';
+      if (state.userInput.length >= 8) return;
+      state.userInput += '.';
     } else {
-      state.userInput += d;
+      if (state.userInput.length >= 8) return;
+      state.userInput = state.userInput === '0' ? d : state.userInput + d;
     }
     renderEquationStage();
   }
 
-  function backspaceDigit() {
+    function backspaceDigit() {
     if (state.locked) return;
     state.userInput = state.userInput.slice(0, -1);
     renderEquationStage();
@@ -1347,58 +1549,44 @@
     };
   }
 
-  function checkAnswer() {
-    if (state.locked || state.userInput.length === 0) return;
-
-    const guess = parseInt(state.userInput, 10);
+function checkAnswer() {
+    if (state.locked || !state.userInput) return;
+    const guess = parseFloat(state.userInput);
+    if (isNaN(guess)) return;
     const q = state.currentQ;
     const elapsedSec = (performance.now() - state.qStartTime) / 1000;
 
-    if (guess === q.answer) {
+    if (Math.abs(guess - q.answer) < 1e-6) {
       state.locked = true;
       const pts = calculatePoints(elapsedSec, state.attempts, q.diff);
-      state.score += pts.total;
-      state.streak += 1;
+      state.score += pts.total; state.streak += 1;
       updateStatChips();
-
+      const filled = q.text.replace('?', q.answer);
       renderEquationStage('correct');
-      setFeedback(
-        `🎉 Awesome! +${pts.total} pts (Base ${pts.basePts} + Accuracy ${pts.accuracyBonus} + Speed ${pts.speedBonus})`,
-        'good'
-      );
-      setMascot('happy', `Spot on! ${q.a} ${q.symbol} ${q.b} = ${q.answer}!`);
+      setFeedback(`🎉 Awesome! +${pts.total} pts (Base ${pts.basePts} + Accuracy ${pts.accuracyBonus} + Speed ${pts.speedBonus})`, 'good');
+      setMascot('happy', `Spot on! ${filled}`);
+      logAttempt(q, elapsedSec);
+      progress();
 
       if (state.isAssessment) {
-        state.assessHistory.push({
-          equation: `${q.a} ${q.symbol} ${q.b}`,
-          answer: q.answer,
-          attempts: state.attempts + 1,
-          timeSec: elapsedSec.toFixed(1),
-          points: pts.total,
-          correct: true
-        });
+        state.assessHistory.push({ equation: filled, answer: q.answer, attempts: state.attempts + 1,
+          timeSec: elapsedSec.toFixed(1), points: pts.total, correct: true });
         state.assessIndex += 1;
         updateAssessmentBanner();
       }
-
       setTimeout(() => {
-        if (state.isAssessment && state.assessIndex >= state.assessTotal) {
-          finishAssessment('Completed all assessment questions!');
-        } else {
-          loadNextQuestion();
-        }
+        if (state.isAssessment && state.assessIndex >= state.assessTotal) finishAssessment('Completed all assessment questions!');
+        else loadNextQuestion();
       }, 1150);
     } else {
-      state.attempts += 1;
-      state.streak = 0;
+      state.attempts += 1; state.streak = 0;
+      state.wrongs.push(state.userInput); state.tags.push(classify(q, guess));
       updateStatChips();
       renderEquationStage('wrong');
       setFeedback(`Not quite (${guess}). Try again!`, 'bad');
-      setMascot('pointing', `Oops! Double-check ${q.a} ${q.symbol} ${q.b} and try again.`);
+      setMascot('pointing', `Oops! Double-check ${q.text} and try again.`);
       state.userInput = '';
-      setTimeout(() => {
-        if (!state.locked) renderEquationStage();
-      }, 550);
+      setTimeout(() => { if (!state.locked) renderEquationStage(); }, 550);
     }
   }
 
@@ -1406,11 +1594,14 @@
      6. STUDENT TOGGLES & DIFFICULTY CONTROLS
   ========================================================= */
   function syncToggleUI() {
+    syncGrade();
     const map = [
       ['chkAdd', 'add'],
       ['chkSub', 'sub'],
       ['chkMul', 'mul'],
-      ['chkDiv', 'div']
+      ['chkDiv', 'div'],
+      ['chkFrac', 'frac'],
+      ['chkOrd', 'ord']
     ];
     map.forEach(([id, op]) => {
       const el = document.getElementById(id);
@@ -1426,9 +1617,9 @@
     });
   }
 
-  ['chkAdd', 'chkSub', 'chkMul', 'chkDiv'].forEach(id => {
+  ['chkAdd', 'chkSub', 'chkMul', 'chkDiv', 'chkFrac', 'chkOrd'].forEach(id => {
     document.getElementById(id).addEventListener('change', (e) => {
-      if (state.isAssessment) return;
+      if (state.isAssessment || state.student) return;
       const op = e.target.closest('.toggle-row').dataset.op;
       const nextState = { ...state.ops, [op]: e.target.checked };
       // Ensure at least one operation stays enabled
@@ -1445,7 +1636,7 @@
 
   document.querySelectorAll('#diffGroup .diff-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      if (state.isAssessment) return;
+      if (state.isAssessment || state.student) return;
       state.diff = btn.dataset.diff;
       syncToggleUI();
       loadNextQuestion();
@@ -1453,7 +1644,7 @@
   });
 
   document.getElementById('btnResetSession').addEventListener('click', () => {
-    if (state.isAssessment) return;
+    if (state.isAssessment || state.student) return;
     state.score = 0;
     state.streak = 0;
     updateStatChips();
@@ -1474,6 +1665,9 @@
     document.getElementById('tOpSub').checked = !!teacherConfig.ops.sub;
     document.getElementById('tOpMul').checked = !!teacherConfig.ops.mul;
     document.getElementById('tOpDiv').checked = !!teacherConfig.ops.div;
+    document.getElementById('tOpFrac').checked = !!teacherConfig.ops.frac;
+    document.getElementById('tOpOrd').checked = !!teacherConfig.ops.ord;
+    document.getElementById('tGrade').value = String(teacherConfig.grade || 3);
   }
 
   function readTeacherForm() {
@@ -1481,7 +1675,9 @@
       add: document.getElementById('tOpAdd').checked,
       sub: document.getElementById('tOpSub').checked,
       mul: document.getElementById('tOpMul').checked,
-      div: document.getElementById('tOpDiv').checked
+      div: document.getElementById('tOpDiv').checked,
+      frac: document.getElementById('tOpFrac').checked,
+      ord: document.getElementById('tOpOrd').checked
     };
     if (!Object.values(ops).some(Boolean)) {
       ops.add = true;
@@ -1492,6 +1688,8 @@
       minutes: Math.max(1, Math.min(60, parseInt(document.getElementById('tMinutes').value, 10) || 5)),
       count: Math.max(3, Math.min(50, parseInt(document.getElementById('tCount').value, 10) || 10)),
       diff: document.getElementById('tDiff').value,
+      grade: parseInt(document.getElementById('tGrade').value, 10) || 3,
+      sessionMin: teacherConfig.sessionMin || 5,
       pin: document.getElementById('tPin').value.trim(),
       ops
     };
@@ -1553,6 +1751,8 @@
     state.isAssessment = true;
     state.ops = { ...teacherConfig.ops };
     state.diff = teacherConfig.diff;
+    state.grade = teacherConfig.grade || 3;
+    state.sessionId = Date.now();
     state.score = 0;
     state.streak = 0;
     state.assessIndex = 0;
@@ -1598,7 +1798,7 @@
     let rowsHtml = state.assessHistory.map((item, idx) => `
       <tr>
         <td>${idx + 1}</td>
-        <td><strong>${item.equation} = ${item.answer}</strong></td>
+        <td><strong>${item.equation}</strong></td>
         <td>${item.attempts}</td>
         <td>${item.timeSec}s</td>
         <td>+${item.points}</td>
@@ -1631,6 +1831,7 @@
     `;
 
     document.getElementById('reportModal').classList.add('open');
+    openCheckin();
     loadNextQuestion();
   }
 
@@ -1795,6 +1996,8 @@
     if (document.querySelector('.modal-backdrop.open')) return;
     if (e.key >= '0' && e.key <= '9') {
       appendDigit(e.key);
+    } else if (e.key === '.') {
+      appendDigit('.');
     } else if (e.key === 'Backspace') {
       e.preventDefault();
       backspaceDigit();
@@ -1812,6 +2015,408 @@
       document.getElementById('chipQTime').textContent = `⏱️ ${sec}s`;
     }
   }, 100);
+
+  /* ===== 9b. CHECK-IN, HEATMAP & EXPORT ===== */
+  const DOMS = [['add', 'Addition'], ['sub', 'Subtraction'], ['mul', 'Multiplication'], ['div', 'Division'], ['frac', 'Fractions/Decimals'], ['ord', 'Order of Operations']];
+  const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const pctOf = a => a.length ? Math.round(100 * a.filter(x => x.firstTry).length / a.length) : null;
+  const hcol = p => p === null ? ['#e2e8f0', '#64748b'] : p < 60 ? ['#fecdd3', '#9f1239'] : p < 80 ? ['#fde68a', '#92400e'] : ['#a7f3d0', '#065f46'];
+  const topErr = rows => { const t = {}; rows.forEach(x => x.errors.forEach(e => t[e] = (t[e] || 0) + 1));
+    return Object.keys(t).sort((a, b) => t[b] - t[a])[0] || '—'; };
+  const hcell = (p, d, g) => { const [c, f] = hcol(p);
+    return `<td class="hc" data-d="${d}" data-g="${g}" style="background:${c};color:${f}">${p === null ? 'No data' : p + '%'}</td>`; };
+
+  function renderHeat() {
+    const L = loadLog(), rec = L.records.filter(x => !window.heatSel || x.student === window.heatSel);
+    let h = '<table class="heat"><tr><th></th><th>Grade 3<br>Mastery</th><th>Grade 4<br>Mastery</th><th>Grade 5<br>Mastery</th><th>Overall<br>Accuracy</th><th>Avg Speed</th><th>Top Error Pattern</th></tr>';
+    DOMS.forEach(([k, n]) => {
+      const rows = rec.filter(x => x.domain === k);
+      h += `<tr><th style="text-align:left">${n}</th>`;
+      [3, 4, 5].forEach(g => { h += hcell(pctOf(rows.filter(x => x.grade === g)), k, g); });
+      const att = rows.reduce((s2, x) => s2 + x.attempts, 0);
+      h += hcell(rows.length ? Math.round(100 * rows.length / att) : null, k, 'all');
+      const sp = rows.length ? (rows.reduce((s2, x) => s2 + x.elapsed, 0) / rows.length).toFixed(1) + 's' : '—';
+      h += `<td class="hc" data-d="${k}" data-g="all" style="background:#f1f5f9">${sp}</td>`;
+      h += `<td class="hc" data-d="${k}" data-g="all" style="background:#f1f5f9;font-size:.78rem">${esc(topErr(rows))}</td></tr>`;
+    });
+    $('heatGrid').innerHTML = h + '</table>';
+    $('drill').innerHTML = '';
+    const fb = L.reflections.slice(-20).reverse().map(x => `<div class="fb-item"><strong>${'★'.repeat(x.conf)}${'☆'.repeat(5 - x.conf)}</strong>
+      ${esc(x.student || 'Student')} · ${esc(x.mode)} · Gr ${esc(x.grades || '?')} · ${new Date(x.ts).toLocaleString()}
+      <div style="color:#64748b">${x.n} questions · 1st-try ${x.firstTryPct === null ? '—' : x.firstTryPct + '%'} · avg ${x.avgSec === null ? '—' : x.avgSec + 's'}</div>
+      ${x.tags.length ? '<div>' + x.tags.map(esc).join(' · ') + '</div>' : ''}${x.note ? '<div>“' + esc(x.note) + '”</div>' : ''}</div>`).join('');
+    $('fbFeed').innerHTML = fb || '<p style="color:#64748b">No student check-ins yet.</p>';
+  }
+
+  $('heatGrid').addEventListener('click', e => {
+    const t = e.target.closest('[data-d]'); if (!t) return;
+    const d = t.dataset.d, g = t.dataset.g;
+    const rows = loadLog().records.filter(x => x.domain === d && (g === 'all' || String(x.grade) === g)).slice(-15).reverse();
+    const name = DOMS.find(x => x[0] === d)[1];
+    $('drill').innerHTML = `<h3 style="margin:14px 0 4px">🔎 ${name} — ${g === 'all' ? 'all grades' : 'Grade ' + g}</h3>` +
+      (rows.length ? `<table class="report-table"><tr><th>Gr</th><th>Question</th><th>Student answers</th><th>Error tags</th><th>Time</th></tr>` +
+        rows.map(x => `<tr><td>${x.grade}</td><td>${esc(x.eq)}</td><td>${x.wrong.length ? esc(x.wrong.join(', ')) + ' ✗ → ✓' : '✓ first try'}</td><td>${esc(x.errors.join('; ') || '—')}</td><td>${x.elapsed}s</td></tr>`).join('') + '</table>'
+        : '<p style="color:#64748b">No attempts recorded for this skill yet.</p>');
+  });
+
+  function showTab(n) {
+    if (n === false) n = 'setup'; if (n === true) n = 'heat';
+    const M = { setup: 'Setup', heat: 'Heat', stu: 'Stu', rep: 'Rep' };
+    Object.keys(M).forEach(k => { $('tab' + M[k]).style.display = k === n ? 'block' : 'none'; $('tabBtn' + M[k]).classList.toggle('on', k === n); });
+    if (n === 'heat') { fillStuSelects(); renderHeat(); }
+    if (n === 'stu') renderStu();
+    if (n === 'rep') { fillStuSelects(); renderClass(); }
+  }
+  $('tabBtnSetup').addEventListener('click', () => showTab(false));
+  $('tabBtnHeat').addEventListener('click', () => showTab(true));
+  $('btnOpenTeacher').addEventListener('click', () => showTab(false));
+
+  $('btnExportCsv').addEventListener('click', () => {
+    const L = loadLog(), q = v => '"' + String(v).replace(/"/g, '""') + '"';
+    let out = 'ATTEMPTS\ndate,session,mode,student,grade,domain,difficulty,question,seconds,attempts,first_try,wrong_answers,error_tags\n';
+    L.records.forEach(x => { out += [new Date(x.ts).toISOString(), x.session, x.mode, x.student, x.grade, x.domain, x.diff, x.eq, x.elapsed, x.attempts, x.firstTry, x.wrong.join(' | '), x.errors.join(' | ')].map(q).join(',') + '\n'; });
+    out += '\nREFLECTIONS\ndate,session,mode,student,grades,confidence_1to5,tags,note,questions,first_try_pct,avg_seconds\n';
+    L.reflections.forEach(x => { out += [new Date(x.ts).toISOString(), x.session, x.mode, x.student, x.grades, x.conf, x.tags.join(' | '), x.note, x.n, x.firstTryPct, x.avgSec].map(q).join(',') + '\n'; });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out], { type: 'text/csv' }));
+    a.download = 'rabbit_math_report.csv'; a.click();
+  });
+  $('btnClearData').addEventListener('click', () => {
+    if (confirm('Clear ALL saved analytics and student reflections? This cannot be undone.')) {
+      localStorage.removeItem(STORAGE_LOG); renderHeat();
+    }
+  });
+
+  let ckStars = 0;
+  function paintStars() { document.querySelectorAll('.star-btn').forEach(b => b.classList.toggle('on', +b.dataset.s <= ckStars)); }
+  function openCheckin() {
+    ckStars = 0; paintStars();
+    document.querySelectorAll('.rchip').forEach(c => c.classList.remove('on'));
+    $('ckNote').value = '';
+    $('checkinModal').classList.add('open');
+  }
+  function closeCheckin() { $('checkinModal').classList.remove('open'); state.sessionId = Date.now(); }
+  document.querySelectorAll('.star-btn').forEach(b => b.addEventListener('click', () => { ckStars = +b.dataset.s; paintStars(); }));
+  document.querySelectorAll('.rchip').forEach(c => c.addEventListener('click', () => c.classList.toggle('on')));
+  $('btnCkSkip').addEventListener('click', closeCheckin);
+  $('btnCkSave').addEventListener('click', () => {
+    if (!ckStars) { alert('Tap 1 to 5 stars first!'); return; }
+    const L = loadLog(), rows = L.records.filter(x => x.session === state.sessionId);
+    L.reflections.push({ ts: Date.now(), session: state.sessionId, student: rows[0] ? rows[0].student : '',
+      mode: rows[0] ? rows[0].mode : 'practice', conf: ckStars,
+      tags: [...document.querySelectorAll('.rchip.on')].map(c => c.textContent),
+      note: $('ckNote').value.trim(), n: rows.length, firstTryPct: pctOf(rows),
+      avgSec: rows.length ? +(rows.reduce((s2, x) => s2 + x.elapsed, 0) / rows.length).toFixed(1) : null,
+      grades: [...new Set(rows.map(x => x.grade))].join('/') });
+    saveLog(L); closeCheckin();
+    setMascot('happy', 'Thanks for telling me how it went! 🐰');
+  });
+  $('btnReflect').addEventListener('click', () => { if (!state.isAssessment) openCheckin(); });
+
+  /* ===== 9c. STUDENTS, LOGIN, CURRICULUM, EYE BREAKS, REPORTS ===== */
+  const STORAGE_ROSTER = 'rabbit_math_roster_v1';
+  let roster = { students: [] };
+  try { const x = JSON.parse(localStorage.getItem(STORAGE_ROSTER) || 'null'); if (x && Array.isArray(x.students)) roster = x; } catch (e) {}
+  function saveRoster() { try { localStorage.setItem(STORAGE_ROSTER, JSON.stringify(roster)); } catch (e) {} }
+  function saveTeacher() { try { localStorage.setItem(STORAGE_TEACHER, JSON.stringify(teacherConfig)); } catch (e) {} }
+  state.student = null; state.played = 0;
+  const startLevel = g => Math.min(9, Math.max(1, (g - 3) * 3 + 1));
+  const ALLOPS = { add: true, sub: true, mul: true, div: true, frac: true, ord: true };
+  const DL = ['easy', 'medium', 'hard'];
+
+  function applyLevel() {
+    const st = state.student;
+    if (!st || state.isAssessment) return;
+    const L = st.lock || st.level || startLevel(st.grade);
+    st.level = st.level || L;
+    state.grade = 3 + Math.floor((L - 1) / 3); state.diff = DL[(L - 1) % 3];
+    state.ops = st.domain ? { add: false, sub: false, mul: false, div: false, frac: false, ord: false, [st.domain]: true } : { ...ALLOPS };
+    syncToggleUI();
+    $('modeIndicator').textContent = `${st.avatar ? st.avatar.e : '🐰'} ${st.first} · Level ${L} (Grade ${state.grade}, ${state.diff})${st.lock ? ' 🔒' : ''}`;
+  }
+  function progress() {
+    const st = state.student;
+    if (!st || state.isAssessment || st.lock) return;
+    const rows = loadLog().records.filter(x => x.student === st.id && x.level === st.level).slice(-10);
+    if (rows.length < 10) return;
+    const p = pctOf(rows);
+    if (p >= 80 && st.level < 9) { st.level++; setMascot('happy', `Level up! 🎉 Welcome to Level ${st.level}!`); }
+    else if (p < 40 && st.level > startLevel(st.grade)) { st.level--; setMascot('pointing', `Let's practise Level ${st.level} a bit more.`); }
+    saveRoster();
+  }
+
+  function paintWho() {
+    const s = state.student;
+    $('btnLogout').textContent = s ? '🚪 Log out' : '👤 Log in';
+    ['btnAvatar', 'btnSend'].forEach(i => $(i).style.display = s ? '' : 'none');
+    const a = s && s.avatar;
+    $('brandBadge').textContent = a ? a.e : '🐰'; $('brandBadge').style.background = a ? a.c : '';
+  }
+  function loginAs(s) {
+    state.student = s; state.played = 0;
+    $('loginModal').classList.remove('open'); $('lgId').value = ''; $('lgPin').value = ''; $('lgMsg').textContent = '';
+    paintWho(); loadNextQuestion();
+  }
+  $('btnLogin').addEventListener('click', () => {
+    const s2 = roster.students.find(x => x.id === $('lgId').value.trim());
+    if (!s2 || s2.pin !== $('lgPin').value.trim()) { $('lgMsg').textContent = 'Hmm, that admin number or PIN is not right. Try again!'; return; }
+    loginAs(s2);
+  });
+  $('lgPin').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnLogin').click(); });
+  $('btnGuest').addEventListener('click', () => { $('loginModal').classList.remove('open'); });
+  $('btnLgTeacher').addEventListener('click', () => { $('loginModal').classList.remove('open'); $('btnOpenTeacher').click(); });
+  $('btnLogout').addEventListener('click', () => {
+    if (state.isAssessment) return;
+    if (state.student) {
+      saveRoster(); state.student = null; state.ops = { ...ALLOPS }; paintWho(); syncToggleUI();
+      $('modeIndicator').textContent = 'Student Practice Mode';
+    }
+    $('loginModal').classList.add('open');
+  });
+
+  // Avatar
+  const AV_E = ['🐰', '🐱', '🦊', '🐼', '🐸', '🦁', '🐵', '🦄'], AV_C = ['#fde68a', '#bfdbfe', '#fecaca', '#bbf7d0', '#e9d5ff', '#fed7aa'];
+  $('btnAvatar').addEventListener('click', () => {
+    const st = state.student; st.avatar = st.avatar || { e: '🐰', c: '#fde68a' };
+    const paint = () => {
+      $('avEmoji').innerHTML = AV_E.map(e => `<button class="star-btn" data-e="${e}" style="${st.avatar.e === e ? 'color:#000;outline:3px solid #a855f7;border-radius:12px' : ''}">${e}</button>`).join('');
+      $('avColor').innerHTML = AV_C.map(c => `<button data-c="${c}" style="width:36px;height:36px;border-radius:50%;margin:4px;cursor:pointer;background:${c};border:${st.avatar.c === c ? '4px solid #a855f7' : '2px solid #cbd5e1'}"></button>`).join('');
+      paintWho(); applyLevel();
+    };
+    $('avEmoji').onclick = e => { const b = e.target.closest('[data-e]'); if (b) { st.avatar.e = b.dataset.e; saveRoster(); paint(); } };
+    $('avColor').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { st.avatar.c = b.dataset.c; saveRoster(); paint(); } };
+    paint(); $('avatarModal').classList.add('open');
+  });
+  $('btnAvDone').addEventListener('click', () => $('avatarModal').classList.remove('open'));
+
+  // Session timer + eye break
+  function startEye() {
+    const st = state.student; state.played = 0; st.breaks = (st.breaks || 0) + 1; saveRoster();
+    let n = 10; $('eyeCount').textContent = n; $('eyeModal').classList.add('open');
+    const t0 = performance.now();
+    const iv = setInterval(() => {
+      n--; $('eyeCount').textContent = n;
+      if (n <= 0) { clearInterval(iv); $('eyeModal').classList.remove('open'); state.qStartTime += performance.now() - t0; }
+    }, 1000);
+  }
+  setInterval(() => {
+    const st = state.student;
+    if (!st || state.isAssessment || document.querySelector('.modal-backdrop.open')) return;
+    state.played++; st.playSec = (st.playSec || 0) + 1;
+    if (state.played >= (teacherConfig.sessionMin || 5) * 60) startEye();
+    else if (state.played % 15 === 0) saveRoster();
+  }, 1000);
+
+  // Roster management
+  function upsert(list) {
+    let add = 0, upd = 0, bad = 0;
+    list.forEach(x => {
+      const id = String(x.id || '').trim(), first = String(x.first || '').trim();
+      if (!id || !first) { bad++; return; }
+      const g = Math.min(5, Math.max(3, parseInt(x.grade, 10) || 3));
+      const f = { id, first, last: String(x.last || '').trim(), grade: g, pin: String(x.pin || '').trim() || String(randInt(1000, 9999)), email: String(x.email || '').trim() };
+      if (x.lock !== undefined) { f.lock = x.lock || null; f.domain = x.domain || ''; }
+      const ex = roster.students.find(y => y.id === id);
+      if (ex) { Object.assign(ex, f); upd++; }
+      else { roster.students.push({ ...f, level: startLevel(g), lock: f.lock || null, domain: f.domain || '', playSec: 0, breaks: 0 }); add++; }
+    });
+    saveRoster(); renderStu();
+    alert(`Roster updated: ${add} added, ${upd} updated${bad ? ', ' + bad + ' skipped (missing admin no. or first name)' : ''}.`);
+  }
+  function parseCSV(t) {
+    const rows = []; let row = [], c = '', q = false;
+    for (let i = 0; i < t.length; i++) {
+      const ch = t[i];
+      if (q) { if (ch === '"' && t[i + 1] === '"') { c += '"'; i++; } else if (ch === '"') q = false; else c += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(c); c = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(c); c = ''; if (row.some(v => v.trim())) rows.push(row); row = []; }
+      else c += ch;
+    }
+    row.push(c); if (row.some(v => v.trim())) rows.push(row);
+    return rows;
+  }
+  function importRows(rows) {
+    if (!rows.length) return;
+    let ix = { id: 0, first: 1, last: 2, grade: 3, pin: 4, email: 5 };
+    if (/admin|first|last|grade|pass/i.test(rows[0].join(' '))) {
+      const h = rows.shift().map(v => v.toLowerCase());
+      const f = (re, d) => { const k = h.findIndex(v => re.test(v)); return k < 0 ? d : k; };
+      ix = { id: f(/admin|id|no/, 0), first: f(/first/, 1), last: f(/last|sur/, 2), grade: f(/grade|year/, 3), pin: f(/pass|pin/, 4), email: f(/mail/, 5) };
+    }
+    upsert(rows.map(w => ({ id: w[ix.id], first: w[ix.first], last: w[ix.last], grade: w[ix.grade], pin: w[ix.pin], email: w[ix.email] })));
+  }
+  function readRosterFile(f) {
+    const ext = f.name.split('.').pop().toLowerCase(), rd = new FileReader();
+    if (ext === 'json') {
+      rd.onload = () => { try { const o = JSON.parse(rd.result);
+        if (o.settings && o.settings.sessionMin) { teacherConfig.sessionMin = o.settings.sessionMin; saveTeacher(); }
+        upsert(o.students || []); } catch (e) { alert('Could not read that file.'); } };
+      rd.readAsText(f);
+    } else if (/^xlsx?$/.test(ext)) {
+      if (!window.XLSX) { alert('Excel reading needs an internet connection (SheetJS). Please save the sheet as CSV instead.'); return; }
+      rd.onload = () => { const wb = XLSX.read(rd.result, { type: 'array' }); importRows(parseCSV(XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]]))); };
+      rd.readAsArrayBuffer(f);
+    } else { rd.onload = () => importRows(parseCSV(rd.result)); rd.readAsText(f); }
+  }
+  $('btnLoadClass').addEventListener('click', () => $('classFile').click());
+  $('classFile').addEventListener('change', e => { if (e.target.files[0]) readRosterFile(e.target.files[0]); e.target.value = ''; });
+  $('btnUploadRoster').addEventListener('click', () => $('rosterFile').click());
+  $('rosterFile').addEventListener('change', e => { if (e.target.files[0]) readRosterFile(e.target.files[0]); e.target.value = ''; });
+
+  function dl(name, text, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/csv' })); a.download = name; a.click();
+  }
+  const csvq = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const toCsv = rows => rows.map(w => w.map(csvq).join(',')).join('\n');
+
+  $('btnRosterOut').addEventListener('click', () => dl('class_roster.json', JSON.stringify({ v: 1, settings: { sessionMin: teacherConfig.sessionMin || 5 }, students: roster.students }), 'application/json'));
+  $('sessMin').addEventListener('change', e => { teacherConfig.sessionMin = Math.min(10, Math.max(5, parseInt(e.target.value, 10) || 5)); e.target.value = teacherConfig.sessionMin; saveTeacher(); });
+
+  function clearForm() { ['sId', 'sFirst', 'sLast', 'sPin', 'sEmail'].forEach(i => $(i).value = ''); $('sGrade').value = '3'; $('sId').dataset.edit = ''; }
+  $('btnClearForm').addEventListener('click', clearForm);
+  $('btnSaveStu').addEventListener('click', () => {
+    const id = $('sId').value.trim(), first = $('sFirst').value.trim();
+    if (!id || !first) { alert('Admin No. and first name are required.'); return; }
+    const ed = $('sId').dataset.edit;
+    if (!ed && roster.students.some(x => x.id === id)) { alert('That admin number already exists. Use Edit on that row.'); return; }
+    const f = { id, first, last: $('sLast').value.trim(), grade: parseInt($('sGrade').value, 10), pin: $('sPin').value.trim() || String(randInt(1000, 9999)), email: $('sEmail').value.trim() };
+    const ex = ed ? roster.students[+ed] : null;
+    if (ex) Object.assign(ex, f); else roster.students.push({ ...f, level: startLevel(f.grade), lock: null, domain: '', playSec: 0, breaks: 0 });
+    saveRoster(); clearForm(); renderStu();
+  });
+  function renderStu() {
+    $('sessMin').value = teacherConfig.sessionMin || 5;
+    $('stuBody').innerHTML = roster.students.map((x, i) => `<tr><td>${esc(x.id)}</td><td>${esc(x.first)} ${esc(x.last)}</td><td>${x.grade}</td><td>${esc(x.pin)}</td><td>${esc(x.email || '')}</td>
+      <td><select data-lock="${i}"><option value="">Auto (L${x.level})</option>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<option value="${k}" ${x.lock === k ? 'selected' : ''}>Lock L${k}</option>`).join('')}</select></td>
+      <td><select data-dom="${i}"><option value="">All</option>${DOMS.map(([k, n]) => `<option value="${k}" ${x.domain === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
+      <td style="white-space:nowrap"><button data-edit="${i}">✏️</button> <button data-pin="${i}" title="Reset PIN">🔑</button> <button data-del="${i}">🗑</button></td></tr>`).join('')
+      || '<tr><td colspan="8" style="text-align:center;color:#64748b">No students yet. Add one above or upload a CSV/Excel file (admin no., firstname, lastname, grade, password, email).</td></tr>';
+  }
+  $('stuBody').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if (d.edit !== undefined) { const x = roster.students[+d.edit]; $('sId').value = x.id; $('sFirst').value = x.first; $('sLast').value = x.last; $('sGrade').value = String(x.grade); $('sPin').value = x.pin; $('sEmail').value = x.email || ''; $('sId').dataset.edit = d.edit; }
+    else if (d.pin !== undefined) { roster.students[+d.pin].pin = String(randInt(1000, 9999)); saveRoster(); renderStu(); }
+    else if (d.del !== undefined) { const x = roster.students[+d.del]; if (confirm(`Delete ${x.first} ${x.last}? Their saved results stay until cleared.`)) { roster.students.splice(+d.del, 1); saveRoster(); renderStu(); } }
+  });
+  $('stuBody').addEventListener('change', e => {
+    const d = e.target.dataset;
+    if (d.lock !== undefined) roster.students[+d.lock].lock = parseInt(e.target.value, 10) || null;
+    if (d.dom !== undefined) roster.students[+d.dom].domain = e.target.value;
+    saveRoster();
+  });
+
+  // Reports
+  function fillStuSelects() {
+    const opts = roster.students.map(x => `<option value="${esc(x.id)}">${esc(x.first)} ${esc(x.last)} (${esc(x.id)})</option>`).join('');
+    $('heatStu').innerHTML = '<option value="">All students</option>' + opts;
+    $('heatStu').value = window.heatSel || '';
+    $('repStu').innerHTML = '<option value="">Select a student…</option>' + opts;
+  }
+  $('heatStu').addEventListener('change', e => { window.heatSel = e.target.value; renderHeat(); });
+  $('tabBtnStu').addEventListener('click', () => showTab('stu'));
+  $('tabBtnRep').addEventListener('click', () => showTab('rep'));
+
+  function classRows() {
+    const log = loadLog().records;
+    return roster.students.map(x => {
+      const rows = log.filter(v => v.student === x.id), att = rows.reduce((a, v) => a + v.attempts, 0);
+      const dom = DOMS.map(([k, n]) => { const d = rows.filter(v => v.domain === k); return { n, p: d.length >= 3 ? pctOf(d) : null }; }).filter(v => v.p !== null).sort((a, b) => a.p - b.p);
+      const ft = pctOf(rows), last = rows.length ? rows[rows.length - 1].ts : 0, why = [];
+      if (!rows.length) why.push('No data'); else {
+        if (ft < 60) why.push('Low first-try accuracy');
+        if (Date.now() - last > 7 * 864e5) why.push('Inactive 7+ days'); }
+      return { s: x, n: rows.length, ft, acc: rows.length ? Math.round(100 * rows.length / att) : null,
+        avg: rows.length ? +(rows.reduce((a, v) => a + v.elapsed, 0) / rows.length).toFixed(1) : null,
+        mins: Math.round((x.playSec || 0) / 60), breaks: x.breaks || 0, err: topErr(rows),
+        weak: dom[0] ? `${dom[0].n} (${dom[0].p}%)` : '—', why };
+    });
+  }
+  const mean = a => { const v = a.filter(z => z !== null); return v.length ? Math.round(10 * v.reduce((p, c) => p + c, 0) / v.length) / 10 : null; };
+  function renderClass() {
+    const cr = classRows(), avgFt = mean(cr.map(x => x.ft));
+    $('classTbl').innerHTML = '<table class="report-table"><tr><th>Student</th><th>Gr</th><th>Level</th><th>Qs</th><th>1st-try %</th><th>vs class</th><th>Avg sec</th><th>Play min</th><th>Eye breaks</th><th>Top error</th><th>Weakest skill</th><th>Flag</th></tr>' +
+      cr.map(x => `<tr style="${x.why.length ? 'background:#fff1f2' : ''}"><td>${esc(x.s.first)} ${esc(x.s.last)}</td><td>${x.s.grade}</td><td>${x.s.lock || x.s.level}</td><td>${x.n}</td><td>${x.ft === null ? '—' : x.ft}</td><td>${x.ft === null || avgFt === null ? '—' : (x.ft - avgFt > 0 ? '+' : '') + Math.round(x.ft - avgFt)}</td><td>${x.avg === null ? '—' : x.avg}</td><td>${x.mins}</td><td>${x.breaks}</td><td>${esc(x.err)}</td><td>${esc(x.weak)}</td><td>${esc(x.why.join('; ') || 'OK')}</td></tr>`).join('') + '</table>';
+  }
+  $('btnRepStu').addEventListener('click', () => {
+    const id = $('repStu').value; if (!id) { alert('Choose a student first.'); return; }
+    const st = roster.students.find(x => x.id === id), rows = loadLog().records.filter(x => x.student === id);
+    const out = [['Student', st ? st.first + ' ' + st.last : id, 'Admin No.', id], [],
+      ['date', 'level', 'grade', 'skill', 'difficulty', 'question', 'correct_answer', 'student_wrong_answers', 'time_seconds', 'attempts', 'first_try', 'error_tags']]
+      .concat(rows.map(x => [new Date(x.ts).toLocaleString(), x.level || '', x.grade, x.domain, x.diff, x.q || x.eq, x.ans !== undefined ? x.ans : '', (x.wrong || []).join(' | '), x.elapsed, x.attempts, x.firstTry, (x.errors || []).join(' | ')]));
+    dl(`result_student_${id}.csv`, toCsv(out));
+  });
+  $('btnRepClass').addEventListener('click', () => {
+    const cr = classRows(), recs = loadLog().records, ft = mean(cr.map(x => x.ft));
+    const out = [['RESULT OF CLASS', new Date().toLocaleString()], [],
+      ['admin_no', 'name', 'grade', 'level', 'questions', 'first_try_pct', 'diff_vs_class_avg', 'overall_accuracy_pct', 'avg_seconds', 'play_minutes', 'eye_breaks', 'top_error', 'weakest_skill', 'flag']]
+      .concat(cr.map(x => [x.s.id, x.s.first + ' ' + x.s.last, x.s.grade, x.s.lock || x.s.level, x.n, x.ft, x.ft === null || ft === null ? '' : Math.round(x.ft - ft), x.acc, x.avg, x.mins, x.breaks, x.err, x.weak, x.why.join('; ') || 'OK']))
+      .concat([['CLASS AVERAGE', '', '', '', '', ft, '', mean(cr.map(x => x.acc)), mean(cr.map(x => x.avg)), mean(cr.map(x => x.mins)), mean(cr.map(x => x.breaks))], [], ['SKILL SUMMARY (class)', 'questions', 'first_try_pct', 'avg_seconds', 'top_error']])
+      .concat(DOMS.map(([k, n]) => { const d = recs.filter(x => x.domain === k); return [n, d.length, pctOf(d), d.length ? +(d.reduce((a, x) => a + x.elapsed, 0) / d.length).toFixed(1) : '', topErr(d)]; }))
+      .concat([[], ['DIAGNOSTICS'], ['Students flagged', cr.filter(x => x.why.length).map(x => x.s.first + ' ' + x.s.last).join('; ') || 'None'], ['Most common class error', topErr(recs)]]);
+    dl('result_class.csv', toCsv(out));
+  });
+  $('btnPrint').addEventListener('click', () => {
+    renderClass(); const w = window.open('', '_blank'); if (!w) return;
+    w.document.write('<title>Result of class</title><style>body{font-family:sans-serif}table{border-collapse:collapse;font-size:12px}td,th{border:1px solid #999;padding:4px 8px}</style><h2>Result of class — ' + new Date().toLocaleDateString() + '</h2>' + $('classTbl').innerHTML);
+    w.document.close(); w.print();
+  });
+  $('btnClrStu').addEventListener('click', () => {
+    const id = $('repStu').value; if (!id) { alert('Choose a student first.'); return; }
+    if (!confirm('Clear all saved results for this student?')) return;
+    const L = loadLog(); L.records = L.records.filter(x => x.student !== id); L.reflections = L.reflections.filter(x => x.student !== id); saveLog(L);
+    const st = roster.students.find(x => x.id === id); if (st) { st.playSec = 0; st.breaks = 0; } saveRoster(); renderClass();
+  });
+  $('btnClrClass').addEventListener('click', () => {
+    if (!confirm('Clear results for the WHOLE class? Rosters stay; this cannot be undone.')) return;
+    saveLog({ v: 1, records: [], reflections: [] }); roster.students.forEach(x => { x.playSec = 0; x.breaks = 0; }); saveRoster(); renderClass();
+  });
+
+  // Results transfer
+  $('btnSend').addEventListener('click', () => {
+    const st = state.student; if (!st) return; saveRoster();
+    const L = loadLog();
+    const j = JSON.stringify({ v: 1, student: { id: st.id, level: st.level, playSec: st.playSec || 0, breaks: st.breaks || 0 },
+      records: L.records.filter(x => x.student === st.id), reflections: L.reflections.filter(x => x.student === st.id) });
+    dl('results_' + st.id + '.json', j, 'application/json');
+    const code = btoa(unescape(encodeURIComponent(j)));
+    if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => prompt('Copy this code for your teacher:', code));
+    else prompt('Copy this code for your teacher:', code);
+    alert('Results file downloaded and a results code copied. Give your teacher either one!');
+  });
+  function importPayload(p) {
+    if (!p || !p.student || !Array.isArray(p.records)) throw new Error('bad');
+    const id = String(p.student.id), L = loadLog();
+    L.records = L.records.filter(x => x.student !== id).concat(p.records.map(x => ({ ...x, student: id })));
+    L.reflections = L.reflections.filter(x => x.student !== id).concat((p.reflections || []).map(x => ({ ...x, student: id })));
+    saveLog(L);
+    const st = roster.students.find(x => x.id === id);
+    if (st) { st.level = p.student.level || st.level; st.playSec = p.student.playSec || 0; st.breaks = p.student.breaks || 0; saveRoster(); }
+  }
+  $('impRes').addEventListener('change', e => {
+    let ok = 0; const fs = [...e.target.files];
+    Promise.all(fs.map(f => f.text().then(t => { try { importPayload(JSON.parse(t)); ok++; } catch (x) {} }))).then(() => { alert(`Imported ${ok} of ${fs.length} results file(s).`); renderClass(); });
+    e.target.value = '';
+  });
+  $('btnImpCode').addEventListener('click', () => {
+    try { importPayload(JSON.parse(decodeURIComponent(escape(atob($('impCode').value.trim()))))); $('impCode').value = ''; alert('Results imported.'); renderClass(); }
+    catch (e) { alert('That code could not be read.'); }
+  });
+  $('btnBackup').addEventListener('click', () => dl('rabbit_math_backup.json', JSON.stringify({ v: 1, roster, log: loadLog(), settings: teacherConfig }), 'application/json'));
+  $('btnRestore').addEventListener('click', () => $('restoreFile').click());
+  $('restoreFile').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then(t => { try {
+      const o = JSON.parse(t); if (!o.roster || !o.log) throw new Error('bad');
+      if (!confirm('Replace ALL current students and results with this backup?')) return;
+      roster = o.roster; saveRoster(); saveLog(o.log); if (o.settings) { teacherConfig = { ...teacherConfig, ...o.settings }; saveTeacher(); }
+      renderStu(); renderClass(); alert('Backup restored.'); } catch (x) { alert('That backup file could not be read.'); } });
+    e.target.value = '';
+  });
+
+  if (roster.students.length) $('loginModal').classList.add('open');
 
   /* =========================================================
      10. BOOTSTRAP
