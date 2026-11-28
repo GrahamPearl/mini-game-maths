@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="manifest" href="manifest.webmanifest">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Rabbit's Math Quest · SA CAPS Grades 1–7</title>
@@ -930,6 +931,16 @@
   .sr-h { margin: 0 0 10px; font-size: 1.1rem; color: #4c1d95; }
   .sr-skill { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #f5f3ff; border: 2px solid #ddd6fe; border-radius: 12px; padding: 6px 10px; margin-bottom: 6px; font-weight: 700; font-size: .86rem; cursor: pointer; }
   .sr-skill small { display: block; color: #7c3aed; font-weight: 600; font-size: .72rem; }
+
+  .hint-body{background:#fffbeb;border:3px solid #fde68a;border-radius:16px;padding:10px 16px;margin-bottom:12px;font-weight:600}
+  .hint-body ol{margin:6px 0 6px 18px;padding:0}.hint-body .tip{color:#92400e;font-size:.9rem}
+  .dot{width:16px;height:16px;border-radius:50%;background:#f97316;display:block}
+  .fb{display:flex;width:200px;margin:6px 0}.fb i{flex:1;height:22px;border:2px solid #334155;background:#fff;display:block}.fb i.on{background:#a855f7}
+  .pulse{animation:pulseb 1s infinite}@keyframes pulseb{50%{box-shadow:0 0 0 6px rgba(249,115,22,.35)}}
+  body.hc{background:#fff!important;color:#000}body.hc .card,body.hc .modal,body.hc .topbar{background:#fff;border-color:#000}
+  body.hc .btn{border:2px solid #000!important}body.hc .tile-unit,body.hc .answer-slot{border-color:#000}
+  body.rm *{animation:none!important;transition:none!important}
+  body.dys *{font-family:Verdana,Arial,sans-serif!important;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -949,6 +960,9 @@
       <button class="btn btn-secondary" id="btnLogout">👤 Log in</button>
       <button class="btn btn-secondary" id="btnAvatar" style="display:none">🎨 Avatar</button>
       <button class="btn btn-secondary" id="btnSend" style="display:none">📤 Send to teacher</button>
+      <button class="btn btn-secondary" id="btnMusic" title="Music & sound">🎵</button>
+      <button class="btn btn-secondary" id="btnA11y" title="Accessibility & language">♿</button>
+      <button class="btn btn-primary" id="btnDuel" style="display:none">⚔️ Duel</button>
       <button class="btn btn-purple" id="btnTrack">🚀 Grades 5–7 Track</button>
       <button class="btn btn-success" id="btnReflect">💬 Finish &amp; Reflect</button>
       <button class="btn btn-primary" id="btnResetSession">↻ New Practice</button>
@@ -968,6 +982,7 @@
   </div>
 
   <!-- Main Workspace -->
+  <div class="assessment-banner" id="duelBar"><div>⚔️ vs <span id="dbOpp"></span> &nbsp;|&nbsp; Round <span id="dbRound"></span> &nbsp;|&nbsp; You <b id="dbMe">0</b> – <b id="dbThem">0</b></div><button class="btn btn-danger" style="padding:6px 12px;font-size:.85rem" id="btnForfeit">🏳 Forfeit</button></div>
   <main class="main-grid">
     <!-- Left Sidebar: Student Controls & Mascot -->
     <aside class="card">
@@ -1105,6 +1120,8 @@
         <div class="stat-chips">
           <div class="chip score" id="chipScore">⭐ Score: 0</div>
           <div class="chip streak" id="chipStreak">🔥 Streak: 0</div>
+          <div class="chip" id="chipCrowd" style="background:#fce7f3;color:#9d174d">🎤 Garage Band</div>
+          <div class="chip" id="chipRank" style="background:#ede9fe;color:#5b21b6;display:none"></div>
           <div class="chip qtime" id="chipQTime">⏱️ 0.0s</div>
         </div>
         <div style="font-weight:700; color:var(--text-muted); font-size:0.9rem;" id="modeIndicator">
@@ -1114,6 +1131,8 @@
 
       <!-- Equation & Visual Stage -->
       <div class="equation-stage" id="equationStage"></div>
+      <div id="hintBar" style="display:flex;gap:8px;margin:0 0 10px"><button class="btn btn-secondary" id="btnHint">💡 Show me how</button><button class="btn btn-secondary" id="btnSpeak" title="Read aloud">🔊</button></div>
+      <div id="hintBody" class="hint-body" style="display:none"></div>
 
       <!-- Clean Numeric Readout -->
       <div class="clean-readout" id="cleanReadout"></div>
@@ -1172,6 +1191,8 @@
           <button class="tab-btn" id="tabBtnStu">🎓 Students</button>
           <button class="tab-btn" id="tabBtnRep">📑 Reports</button>
           <button class="tab-btn" id="tabBtnSr">🚀 Gr 5–7 Heatmap</button>
+          <button class="tab-btn" id="tabBtnLive">📡 Live Class</button>
+          <button class="tab-btn" id="tabBtnQ">🔍 Questions</button>
         </div>
 
         <div id="tabSetup">
@@ -1190,7 +1211,9 @@
             </div>
             <div class="form-field">
               <label>Number of Questions</label>
-              <input type="number" id="tCount" min="3" max="50" value="10" />
+              <input type="number" id="tCount" min="3" max="50" value="10" /></div>
+          <div class="form-field"><label>Question source</label><select id="tBankMode"><option value="gen">Generated (skills)</option><option value="bank">My question bank only</option><option value="mix">Mixed</option></select></div>
+          <div class="form-field"><label>Content</label><select id="tTrack"><option value="caps">Grades 1–5 (CAPS)</option><option value="sr5">Grade 5 (Senior track)</option><option value="sr6">Grade 6 (Senior track)</option><option value="sr7">Grade 7 (Senior track)</option></select>
             </div>
             <div class="form-field">
               <label>Locked Difficulty Level</label>
@@ -1281,6 +1304,35 @@
             <input type="file" id="restoreFile" accept=".json" style="display:none"></div>
         </div>
 
+        <div id="tabQ" style="display:none">
+          <h3 style="margin:0 0 6px">🔍 Question preview</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px">
+            <select id="qTrack"><option value="caps">Grades 1–5 (CAPS)</option><option value="sr">Grades 5–7 track</option></select>
+            <select id="qGrade"></select><select id="qSkill"></select>
+            <select id="qDiff"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select>
+            <button class="btn btn-primary" id="btnQGen">Generate 20</button>
+          </div>
+          <label style="font-weight:700"><input type="checkbox" id="qAllow" checked> Allow this skill at this grade (practice &amp; assessments)</label>
+          <div id="qPreview" style="max-height:260px;overflow:auto;margin:8px 0"></div>
+          <h3 style="margin:10px 0 6px">🚫 Switched-off skills</h3><div id="qBlocked" style="margin-bottom:12px"></div>
+          <h3 style="margin:10px 0 6px">✍️ My question bank</h3>
+          <p style="margin:0 0 6px;font-size:.82rem;color:#64748b">One question per line: <code>Question | answer</code> (number answer) or <code>Question | answer | wrong1 ; wrong2 ; wrong3</code> (multiple choice). Choose "My question bank" or "Mixed" under <b>Question source</b> in Assessment Setup.</p>
+          <textarea id="qBank" rows="6" style="width:100%;border:2px solid #cbd5e1;border-radius:10px;padding:8px"></textarea>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button class="btn btn-secondary" id="btnQBank">💾 Save bank</button><span id="qBankMsg" style="font-weight:700"></span></div>
+        </div>
+        <div id="tabLive" style="display:none">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center">
+            <button class="btn btn-primary" id="btnPublish">📤 Publish roster to server</button>
+            <button class="btn btn-secondary" id="btnPullRes">📥 Pull all results</button>
+            <label style="font-weight:700"><input type="checkbox" id="liveAudio" checked> Allow music &amp; sound</label>
+          </div>
+          <div style="margin-bottom:12px;padding:10px;border:2px solid #e9d5ff;border-radius:12px;background:#faf5ff">
+            <b>🎁 Reward music</b> <small style="color:#64748b">— one track per line: <code>Title | link</code> (a web link, or <code>music/song.mp3</code> from the server's music folder). A student unlocks the next track each time they complete a whole assessment.</small>
+            <textarea id="rwList" rows="4" style="width:100%;margin-top:6px;border:2px solid #cbd5e1;border-radius:10px;padding:8px"></textarea>
+            <div style="display:flex;gap:8px;margin-top:6px"><button class="btn btn-secondary" id="btnRwSave">💾 Save list</button><button class="btn btn-secondary" id="btnRwScan">🔎 Scan server music folder</button></div>
+          </div>
+          <div id="liveBody"></div>
+        </div>
         <div id="tabSr" style="display:none">
           <p style="margin:0 0 8px;font-size:.85rem;color:#64748b;">Separate mastery map for the Grades 5–7 Senior Phase track, mapped to CAPS content areas. Cells show first-try accuracy; “—” means the sub-skill is not in that grade's CAPS content. Tap any cell to drill down.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><select id="srStu" style="padding:6px 10px;border-radius:10px;border:2px solid #cbd5e1"></select><button class="btn btn-secondary" id="btnSrCsv">⬇ Export Gr 5–7 CSV</button></div>
@@ -1338,7 +1390,7 @@
   <!-- Student Login Modal -->
   <div class="modal-backdrop" id="loginModal" style="z-index:250">
     <div class="modal" style="max-width:420px;text-align:center;">
-      <h2 style="margin-top:0">🐰 Student Login</h2>
+      <h2 style="margin-top:0" id="lgH">🐰 Student Login</h2>
       <div class="form-field" style="text-align:left;margin-bottom:10px"><label>Admin No.</label><input id="lgId" autocomplete="off"></div>
       <div class="form-field" style="text-align:left;margin-bottom:10px"><label>PIN</label><input id="lgPin" type="password" autocomplete="off"></div>
       <div id="lgMsg" style="color:#b91c1c;font-weight:700;min-height:22px"></div>
@@ -1359,8 +1411,33 @@
 
   <!-- Eye Break Modal -->
   <div class="modal-backdrop" id="eyeModal" style="z-index:300"><div class="modal" style="max-width:460px;text-align:center;">
-    <h2 style="margin-top:0">👀 Eye break!</h2><p style="font-weight:700">Look at something far away and blink slowly.</p>
+    <h2 style="margin-top:0" id="eyeH">👀 Eye break!</h2><p style="font-weight:700" id="eyeP">Look at something far away and blink slowly.</p>
     <div id="eyeCount" style="font-size:4rem;font-weight:900;color:#7e22ce">10</div></div></div>
+
+  <div class="modal-backdrop" id="duelModal" style="z-index:260"><div class="modal" style="max-width:520px;">
+    <div class="modal-header"><h2>⚔️ Maths Duel</h2><button class="btn btn-secondary" id="dClose">✕</button></div><div id="duelBody"></div></div></div>
+  <div class="modal-backdrop" id="musicModal" style="z-index:260"><div class="modal" style="max-width:460px;">
+    <div class="modal-header"><h2>🎵 Music &amp; Sound</h2><button class="btn btn-secondary" id="btnMusicDone">✕</button></div>
+    <label style="display:block;font-weight:700;margin-bottom:8px"><input type="checkbox" id="auOn"> Music on</label>
+    <label style="display:block;font-weight:700;margin-bottom:8px"><input type="checkbox" id="auSfx"> Sound effects</label>
+    <label style="display:block;font-weight:700;margin-bottom:8px">Volume <input type="range" id="auVol" min="0" max="100" style="vertical-align:middle"></label>
+    <label style="display:block;font-weight:700;margin-bottom:8px">Track <select id="auTrack" style="padding:6px;border-radius:10px;border:2px solid #cbd5e1"></select></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-secondary" id="auUp">⬆ Add your own music</button><button class="btn btn-danger" id="auDel">Remove track</button><input type="file" id="auFile" accept="audio/*" multiple style="display:none"></div>
+    <p style="color:#64748b;font-size:.82rem">Music pauses during timed assessments and eye breaks. Use royalty-free tracks only.</p></div></div>
+
+  <div class="modal-backdrop" id="rewardModal" style="z-index:290"><div class="modal" style="max-width:420px;text-align:center;">
+    <h2 style="margin-top:0">🎁 New track unlocked!</h2><p id="rwName" style="font-size:1.2rem;font-weight:800"></p>
+    <div style="display:flex;gap:8px;justify-content:center"><button class="btn btn-success" id="rwPlay">▶ Play it now</button><button class="btn btn-secondary" id="rwLater">Later</button></div></div></div>
+
+  <div class="modal-backdrop" id="a11yModal" style="z-index:270"><div class="modal" style="max-width:460px;">
+    <div class="modal-header"><h2>♿ Accessibility &amp; Language</h2><button class="btn btn-secondary" id="btnA11yDone">✕</button></div>
+    <label style="display:block;font-weight:700;margin-bottom:8px">Language <select id="a11yLang" style="padding:6px;border-radius:10px;border:2px solid #cbd5e1"><option value="">Class default</option><option value="en">English</option><option value="af">Afrikaans</option><option value="zu">isiZulu</option></select></label>
+    <label style="display:block;font-weight:700;margin-bottom:8px">Text size <select id="a11yZoom" style="padding:6px;border-radius:10px;border:2px solid #cbd5e1"><option value="1">Normal</option><option value="1.15">Large</option><option value="1.3">Extra large</option></select></label>
+    <label style="display:block;font-weight:700;margin-bottom:8px"><input type="checkbox" id="a11yHc"> High contrast</label>
+    <label style="display:block;font-weight:700;margin-bottom:8px"><input type="checkbox" id="a11yRm"> Reduce motion (no shaking or animations)</label>
+    <label style="display:block;font-weight:700;margin-bottom:8px"><input type="checkbox" id="a11yDys"> Easy-read font and spacing</label>
+    <label style="display:block;font-weight:700;margin-bottom:8px"><input type="checkbox" id="a11yAuto"> Read each question aloud</label>
+    <p style="color:#64748b;font-size:.82rem">Translations are a first draft: please have a first-language speaker check them. Spoken voices depend on your device.</p></div></div>
 
   <!-- Craftpix Asset Drop-In Editor Modal -->
   <div class="modal-backdrop" id="assetModal">
@@ -1389,7 +1466,7 @@
     </div>
   </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="vendor/xlsx.full.min.js" onerror="var x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(x)"></script>
 <script>
 (() => {
   /* =========================================================
@@ -1546,6 +1623,7 @@
   }
 
   function setMascot(mood, message) {
+    if (message) message = tr(message);
     const avatar = $('mascotAvatar');
     const speech = $('mascotSpeech');
     const map = {
@@ -2861,6 +2939,7 @@
   ========================================================= */
   function classify(q, rawGuess) {
     const gs = parseFloat(rawGuess);
+    if (q.domain === 'custom') return T_SLIP;
     if (q.track === 'sr') return srClassify(q, gs);
 
     if (q.domain === 'pat') {
@@ -2907,7 +2986,7 @@
       level: q.track === 'sr' ? 0 : (state.student ? (state.student.lock || state.student.level) : 0),
       grade: q.grade,
       domain: q.domain,
-      track: q.track || 'caps',
+      track: q.track || 'caps', hint: !!state.hinted,
       diff: q.diff,
       eq: q.text.replace('?', q.answerDisplay || q.answer),
       q: q.text,
@@ -3048,7 +3127,8 @@
 
   function loadNextQuestion() {
     applyLevel();
-    state.currentQ = generateQuestion();
+    state.currentQ = nextQuestion();
+    state.hinted = false; clearHint(); autoRead();
     state.userInput = '';
     state.attempts = 0;
     state.wrongs = [];
@@ -3098,6 +3178,7 @@
   }
 
   function setFeedback(text, kind) {
+    text = tr(text);
     const bar = $('feedbackBar');
     bar.className = `feedback-bar ${kind}`;
     bar.textContent = text;
@@ -3145,9 +3226,11 @@
     const elapsedSec = (performance.now() - state.qStartTime) / 1000;
 
     if (isCorrectAnswer(q, state.userInput)) {
+      if (state.duel) { duelCorrect(); return; }
       state.locked = true;
       const pts = calculatePoints(elapsedSec, state.attempts, q.diff);
       state.score += pts.total;
+      rockHit(true, pts.total);
       state.streak += 1;
       updateStatChips();
 
@@ -3180,8 +3263,10 @@
         }
       }, 1150);
     } else {
+      if (state.duel) { duelWrong(); return; }
       state.attempts += 1;
       state.streak = 0;
+      rockHit(false); offerHint();
       const wrongLabel = q.isChoiceOnly ? (q.choices.find(c => c.value === state.userInput)?.value || state.userInput) : state.userInput;
       state.wrongs.push(wrongLabel);
       state.tags.push(classify(q, state.userInput));
@@ -3294,6 +3379,7 @@
     $('tOpPat').checked = !!teacherConfig.ops.pat;
     $('tOpMeas').checked = !!teacherConfig.ops.meas;
     $('tOpData').checked = !!teacherConfig.ops.data;
+    $('tBankMode').value = teacherConfig.bankMode || 'gen'; $('tTrack').value = teacherConfig.track || 'caps';
     $('tOpShape').checked = !!teacherConfig.ops.shape;
     $('tOpFrac').checked = !!teacherConfig.ops.frac;
     $('tOpOrd').checked = !!teacherConfig.ops.ord;
@@ -3322,6 +3408,10 @@
       diff: $('tDiff').value,
       grade: parseInt($('tGrade').value, 10) || 2,
       sessionMin: teacherConfig.sessionMin || 5,
+      audio: teacherConfig.audio,
+      rewards: teacherConfig.rewards,
+      blocked: teacherConfig.blocked, bank: teacherConfig.bank, lang: teacherConfig.lang,
+      bankMode: $('tBankMode').value, track: $('tTrack').value,
       pin: $('tPin').value.trim(),
       ops
     };
@@ -3374,7 +3464,8 @@
     $('teacherModal').classList.remove('open');
 
     state.isAssessment = true;
-    if (state.track === 'sr') setTrack('caps', true);
+    state.preTrack = state.track; state.bankUsed = [];
+    { const tk = teacherConfig.track || 'caps'; if (tk.startsWith('sr')) { setTrack('sr', true); state.srGrade = +tk.slice(2); } else if (state.track === 'sr') setTrack('caps', true); }
     state.ops = { ...teacherConfig.ops };
     state.diff = teacherConfig.diff;
     state.grade = teacherConfig.grade || 2;
@@ -3443,6 +3534,8 @@
       </table>
     `;
 
+    unlockReward(reason);
+    if (state.preTrack) { setTrack(state.preTrack, true); state.preTrack = null; }
     $('reportModal').classList.add('open');
     openCheckin();
     loadNextQuestion();
@@ -3615,7 +3708,7 @@
   };
   const hcell = (p, d, g) => {
     const [c, f] = hcol(p);
-    return `<td class="hc" data-d="${d}" data-g="${g}" style="background:${c};color:${f}">${p === null ? 'No data' : p + '%'}</td>`;
+    return `<td class="hc" data-d="${d}" data-g="${g}" style="background:${c};color:${f}">${p === null ? 'No data' : (p >= 80 ? '✔ ' : p >= 60 ? '▲ ' : '✖ ') + p + '%'}</td>`;
   };
 
   function renderHeat() {
@@ -3663,7 +3756,7 @@
   });
 
   function showTab(n) {
-    const M = { setup: 'Setup', heat: 'Heat', stu: 'Stu', rep: 'Rep', sr: 'Sr' };
+    const M = { setup: 'Setup', heat: 'Heat', stu: 'Stu', rep: 'Rep', sr: 'Sr', live: 'Live', q: 'Q' };
     Object.keys(M).forEach(k => {
       $('tab' + M[k]).style.display = k === n ? 'block' : 'none';
       $('tabBtn' + M[k]).classList.toggle('on', k === n);
@@ -3671,6 +3764,8 @@
     if (n === 'heat') { fillStuSelects(); renderHeat(); }
     if (n === 'stu') renderStu();
     if (n === 'sr') renderSr();
+    if (n === 'q') renderQ();
+    clearInterval(window.__liveT); if (n === 'live') { fillRewards(); renderLive(); window.__liveT = setInterval(renderLive, 3000); }
     if (n === 'rep') { fillStuSelects(); renderClass(); }
   }
   $('tabBtnSetup').addEventListener('click', () => showTab('setup'));
@@ -3774,6 +3869,10 @@
     const a = s && s.avatar;
     $('brandBadge').textContent = a ? a.e : '🐰';
     $('brandBadge').style.background = a ? a.c : '';
+    $('btnDuel').style.display = '';
+    $('btnMusic').style.display = audOK() ? '' : 'none';
+    if (s) netConnect(); else netDisconnect();
+    paintCrowd();
   }
 
   function loginAs(s) {
@@ -3796,9 +3895,10 @@
   $('btnGuest').addEventListener('click', () => $('loginModal').classList.remove('open'));
   $('btnLgTeacher').addEventListener('click', () => { $('loginModal').classList.remove('open'); $('btnOpenTeacher').click(); });
   $('btnLogout').addEventListener('click', () => {
-    if (state.isAssessment) return;
+    if (state.isAssessment || state.duel) return;
     if (state.student) {
       saveRoster();
+      syncResults();
       state.student = null;
       state.ops = { ...ALLOPS };
       paintWho();
@@ -3843,7 +3943,7 @@
   }
   setInterval(() => {
     const st = state.student;
-    if (!st || state.isAssessment || document.querySelector('.modal-backdrop.open')) return;
+    if (!st || state.isAssessment || state.duel || document.querySelector('.modal-backdrop.open')) return;
     state.played++;
     st.playSec = (st.playSec || 0) + 1;
     if (state.played >= (teacherConfig.sessionMin || 5) * 60) startEye();
@@ -3898,7 +3998,7 @@
       rd.onload = () => {
         try {
           const o = JSON.parse(rd.result);
-          if (o.settings && o.settings.sessionMin) { teacherConfig.sessionMin = o.settings.sessionMin; saveTeacher(); }
+          if (o.settings) { if (o.settings.sessionMin) teacherConfig.sessionMin = o.settings.sessionMin; if (o.settings.rewards) teacherConfig.rewards = o.settings.rewards; if (o.settings.blocked) teacherConfig.blocked = o.settings.blocked; if (o.settings.bank) teacherConfig.bank = o.settings.bank; if (o.settings.lang) { teacherConfig.lang = o.settings.lang; applyLang(); } saveTeacher(); }
           upsert(o.students || []);
         } catch (e) {}
       };
@@ -3927,7 +4027,7 @@
   const csvq = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const toCsv = rows => rows.map(w => w.map(csvq).join(',')).join('\n');
 
-  $('btnRosterOut').addEventListener('click', () => dl('class_roster.json', JSON.stringify({ v: 2, settings: { sessionMin: teacherConfig.sessionMin || 5 }, students: roster.students }), 'application/json'));
+  $('btnRosterOut').addEventListener('click', () => dl('class_roster.json', JSON.stringify({ v: 2, settings: { sessionMin: teacherConfig.sessionMin || 5, rewards: teacherConfig.rewards || [], blocked: teacherConfig.blocked || {}, bank: teacherConfig.bank || [], lang: teacherConfig.lang || 'en' }, students: roster.students }), 'application/json'));
   $('sessMin').addEventListener('change', e => { teacherConfig.sessionMin = Math.min(10, Math.max(5, parseInt(e.target.value, 10) || 5)); e.target.value = teacherConfig.sessionMin; saveTeacher(); });
 
   function clearForm() { ['sId', 'sFirst', 'sLast', 'sPin', 'sEmail'].forEach(i => $(i).value = ''); $('sGrade').value = '2'; $('sId').dataset.edit = ''; }
@@ -4086,7 +4186,7 @@
     L.reflections = L.reflections.filter(x => x.student !== id).concat((p.reflections || []).map(x => ({ ...x, student: id })));
     saveLog(L);
     const st = roster.students.find(x => x.id === id);
-    if (st) { st.level = p.student.level || st.level; st.playSec = p.student.playSec || 0; st.breaks = p.student.breaks || 0; saveRoster(); }
+    if (st) { st.level = p.student.level || st.level; st.playSec = p.student.playSec || 0; st.breaks = p.student.breaks || 0; st.fame = p.student.fame || st.fame || 0; st.unlocked = p.student.unlocked || st.unlocked; saveRoster(); }
   }
 
   $('impRes').addEventListener('change', e => {
@@ -4138,7 +4238,7 @@
     if (state.track === 'sr') $('modeIndicator').textContent = `🚀 Senior Phase Track · Grade ${state.srGrade} · ${state.diff}`;
   }
   function setTrack(t, quiet) {
-    if (state.isAssessment && !quiet) return;
+    if ((state.isAssessment || state.duel) && !quiet) return;
     state.track = t;
     document.body.classList.toggle('sr-mode', t === 'sr');
     $('srPanel').style.display = t === 'sr' ? 'block' : 'none';
@@ -4147,9 +4247,9 @@
     if (!quiet) loadNextQuestion();
   }
   $('btnTrack').addEventListener('click', () => setTrack(state.track === 'sr' ? 'caps' : 'sr'));
-  $('srGrades').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { state.srGrade = +b.dataset.g; paintSr(); loadNextQuestion(); } });
-  $('srDiff').addEventListener('click', e => { const b = e.target.closest('[data-diff]'); if (b) { state.diff = b.dataset.diff; paintSr(); loadNextQuestion(); } });
-  $('srSkills').addEventListener('change', e => { const k = e.target.dataset.sk; if (k) { state.srOn[k] = e.target.checked; loadNextQuestion(); } });
+  $('srGrades').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b && !state.isAssessment && !state.duel) { state.srGrade = +b.dataset.g; paintSr(); loadNextQuestion(); } });
+  $('srDiff').addEventListener('click', e => { const b = e.target.closest('[data-diff]'); if (b && !state.isAssessment && !state.duel) { state.diff = b.dataset.diff; paintSr(); loadNextQuestion(); } });
+  $('srSkills').addEventListener('change', e => { const k = e.target.dataset.sk; if (k && !state.isAssessment && !state.duel) { state.srOn[k] = e.target.checked; loadNextQuestion(); } });
   $('btnNeg').addEventListener('click', () => appendDigit('-'));
   window.addEventListener('keydown', e => {
     if (e.key === '-' && !document.querySelector('.modal-backdrop.open') && state.currentQ && state.currentQ.allowNeg) appendDigit('-');
@@ -4199,6 +4299,608 @@
     });
     dl('result_class_gr5-7.csv', toCsv(out));
   });
+
+  /* ===== 15. ROCK STAR LAYER, MUSIC, CLASS SERVER & DUEL ===== */
+  const NET = location.protocol.startsWith('http');
+  Object.assign(state, { crowd: 0, duel: null });
+  const post = (u, b) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json()).catch(() => ({}));
+  const getJ = u => fetch(u).then(r => r.json());
+
+  // ---- Rock Star: crowd meter, combo bonus, fame ranks ----
+  const CROWD = ['Garage Band', 'Local Gig', 'Festival', 'Stadium', 'Rock Star ⭐'];
+  const RANKS = [[0, 'Roadie', '🎒'], [300, 'Garage Band', '🎸'], [800, 'Local Hero', '🎤'], [1800, 'Festival Act', '🥁'], [3500, 'Headliner', '🎹'], [6000, 'Maths Rock Star', '🌟']];
+  const rankOf = f => RANKS.filter(x => f >= x[0]).pop();
+  const crowdLv = () => Math.min(4, Math.floor(state.crowd / 25));
+  const crowdMult = () => 1 + crowdLv() * 0.25;
+  function paintCrowd() {
+    const n = Math.round(state.crowd / 10);
+    $('chipCrowd').textContent = `🎤 ${CROWD[crowdLv()]} ${'▮'.repeat(n)}${'▯'.repeat(10 - n)} ×${crowdMult().toFixed(2)}`;
+    const st = state.student, rk = rankOf(st ? st.fame || 0 : 0);
+    $('chipRank').style.display = st ? '' : 'none';
+    if (st) $('chipRank').textContent = `${rk[2]} ${rk[1]} · ${st.fame || 0} fame`;
+  }
+  function rockHit(ok, pts) {
+    if (state.isAssessment || state.duel) return;
+    if (!ok) { state.crowd = Math.max(0, state.crowd - 15); sfx('bad'); paintCrowd(); return; }
+    const before = crowdLv(); state.crowd = Math.min(100, state.crowd + (state.attempts === 0 ? 10 : 4));
+    const bonus = Math.round(pts * (crowdMult() - 1)); state.score += bonus;
+    const st = state.student; let ranked = false;
+    if (st) { const r0 = rankOf(st.fame || 0)[1]; st.fame = (st.fame || 0) + pts + bonus; if (rankOf(st.fame)[1] !== r0) { ranked = true; setMascot('happy', `New rank: ${rankOf(st.fame)[1]}! 🤘`); } }
+    sfx(ranked || crowdLv() > before ? 'up' : 'ok'); paintCrowd();
+  }
+
+  // ---- Music & sound (generated rock loop + uploaded tracks) ----
+  const aud = Object.assign({ on: false, sfx: true, vol: 0.5, track: 'gen' }, (() => { try { return JSON.parse(localStorage.getItem('rabbit_math_audio_v1')) || {}; } catch (e) { return {}; } })());
+  const saveAud = () => { try { localStorage.setItem('rabbit_math_audio_v1', JSON.stringify(aud)); } catch (e) {} };
+  const audOK = () => teacherConfig.audio !== false;
+  const quiet = () => state.isAssessment || $('eyeModal').classList.contains('open');
+  let ac, master, nb, mTimer, mStep = 0, mEl = null;
+  function actx() {
+    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = aud.vol; master.connect(ac.destination); }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function tone(f, t, d, type, v) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(master); o.start(t); o.stop(t + d);
+  }
+  function noise(t, d, v, f) {
+    if (!nb) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const a = nb.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
+    const s2 = ac.createBufferSource(), h = ac.createBiquadFilter(), g = ac.createGain(); s2.buffer = nb; h.type = 'highpass'; h.frequency.value = f;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); s2.connect(h); h.connect(g); g.connect(master); s2.start(t); s2.stop(t + d);
+  }
+  const kick = t => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+    g.gain.setValueAtTime(0.6, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.25); };
+  const PROG = [[110, [220, 261.6, 329.6]], [87.3, [174.6, 220, 261.6]], [130.8, [261.6, 329.6, 392]], [98, [196, 246.9, 293.7]]];
+  function loop() {
+    if (!aud.on || aud.track !== 'gen' || !audOK()) return;
+    if (!quiet()) {
+      const t = ac.currentTime + 0.05, bar = Math.floor(mStep / 16) % 4, k = mStep % 16, [root, ch] = PROG[bar];
+      if (k % 4 === 0) kick(t); if (k === 4 || k === 12) noise(t, 0.14, 0.3, 1500); if (k % 2 === 0) noise(t, 0.04, 0.12, 7000);
+      if (k % 2 === 0) tone(root, t, 0.22, 'triangle', 0.3);
+      if (k % 2 === 1 || k % 4 === 2) tone(ch[(k >> 1) % 3] * (k % 8 === 6 ? 2 : 1), t, 0.14, 'square', 0.06 + 0.02 * crowdLv());
+    }
+    mStep++; mTimer = setTimeout(loop, 15000 / (112 + crowdLv() * 6));
+  }
+  const idb = () => new Promise((res, rej) => { const q = indexedDB.open('rabbit_math_audio', 1); q.onupgradeneeded = () => q.result.createObjectStore('t', { keyPath: 'id' }); q.onsuccess = () => res(q.result); q.onerror = rej; });
+  const idbAll = () => idb().then(db => new Promise(r => { const q = db.transaction('t').objectStore('t').getAll(); q.onsuccess = () => r(q.result); })).catch(() => []);
+  const idbPut = o => idb().then(db => db.transaction('t', 'readwrite').objectStore('t').put(o));
+  const idbDel = id => idb().then(db => db.transaction('t', 'readwrite').objectStore('t').delete(id));
+  function stopMusic() { clearTimeout(mTimer); mTimer = null; if (mEl) { mEl.pause(); mEl = null; } }
+  async function startMusic() {
+    stopMusic(); if (!aud.on || !audOK()) return; actx();
+    if (aud.track === 'gen') { loop(); return; }
+    if (aud.track.startsWith('r:')) { mEl = new Audio(aud.track.slice(2)); mEl.loop = true; mEl.volume = aud.vol; mEl.play().catch(() => {}); return; }
+    const t = (await idbAll()).find(x => x.id === aud.track);
+    if (!t) { aud.track = 'gen'; saveAud(); loop(); return; }
+    mEl = new Audio(URL.createObjectURL(t.blob)); mEl.loop = true; mEl.volume = aud.vol; mEl.play().catch(() => {});
+  }
+  function sfx(k) {
+    if (!aud.sfx || !audOK() || !ac) return; actx(); const t = ac.currentTime;
+    if (k === 'ok') [523, 659, 784].forEach((f, i) => tone(f, t + i * 0.07, 0.18, 'triangle', 0.25));
+    else if (k === 'bad') tone(150, t, 0.3, 'sawtooth', 0.2);
+    else if (k === 'up') [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.08, 0.22, 'square', 0.15));
+    else if (k === 'go') [392, 392, 523].forEach((f, i) => tone(f, t + i * 0.12, 0.2, 'square', 0.18));
+  }
+  async function paintMusic() {
+    $('auOn').checked = aud.on; $('auSfx').checked = aud.sfx; $('auVol').value = aud.vol * 100;
+    const all = await idbAll();
+    $('auTrack').innerHTML = '<option value="gen">🎸 Generated rock loop</option>' + all.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('') + rewardOpts();
+    $('auTrack').value = aud.track;
+  }
+  $('btnMusic').addEventListener('click', () => { actx(); paintMusic(); $('musicModal').classList.add('open'); });
+  $('btnMusicDone').addEventListener('click', () => $('musicModal').classList.remove('open'));
+  $('auOn').addEventListener('change', e => { aud.on = e.target.checked; saveAud(); if (aud.on) startMusic(); else stopMusic(); });
+  $('auSfx').addEventListener('change', e => { aud.sfx = e.target.checked; saveAud(); });
+  $('auVol').addEventListener('input', e => { aud.vol = e.target.value / 100; saveAud(); if (master) master.gain.value = aud.vol; if (mEl) mEl.volume = aud.vol; });
+  $('auTrack').addEventListener('change', e => { aud.track = e.target.value; saveAud(); if (aud.on) startMusic(); });
+  $('auUp').addEventListener('click', () => $('auFile').click());
+  $('auFile').addEventListener('change', async e => {
+    for (const f of e.target.files) await idbPut({ id: 'u' + Date.now() + Math.random().toString(36).slice(2, 5), name: f.name, blob: f });
+    e.target.value = ''; paintMusic();
+  });
+  $('auDel').addEventListener('click', async () => { if (aud.track !== 'gen' && !aud.track.startsWith('r:')) { await idbDel(aud.track); aud.track = 'gen'; saveAud(); paintMusic(); if (aud.on) startMusic(); } });
+  document.addEventListener('click', () => { if (aud.on && !mTimer && !mEl) startMusic(); }, { once: true });
+  setInterval(() => { if (mEl) mEl.muted = quiet(); }, 1000);
+
+  // ---- Class server link: roster, results, live heartbeat ----
+  let es = null, lobbyList = [], duelPhase = 'lobby';
+  const myLvl = () => { const st = state.student; return state.track === 'sr' ? 12 + state.srGrade : (st && (st.lock || st.level)) || (state.grade - 1) * 3 + 1; };
+  const myCfg = () => ({ track: state.track, grade: state.grade, diff: state.diff, ops: state.ops, srGrade: state.srGrade, srOn: state.srOn });
+  function hb() {
+    const st = state.student; if (!NET || !st) return;
+    post('/api/hb', { id: st.id, name: st.first + ' ' + (st.last || '').charAt(0), info: { lvl: myLvl(), cfg: myCfg(), grade: state.track === 'sr' ? state.srGrade : state.grade,
+      score: state.score, streak: state.streak, fame: st.fame || 0, state: state.duel ? 'duel' : state.isAssessment ? 'assessment' : $('eyeModal').classList.contains('open') ? 'eye break' : 'playing' } });
+  }
+  setInterval(hb, 8000);
+  function syncResults() {
+    const st = state.student; if (!NET || !st) return; const L = loadLog();
+    post('/api/results', { id: st.id, payload: { v: 1, student: { id: st.id, level: st.level, playSec: st.playSec || 0, breaks: st.breaks || 0, fame: st.fame || 0, unlocked: st.unlocked || [] },
+      records: L.records.filter(x => x.student === st.id), reflections: L.reflections.filter(x => x.student === st.id) } });
+  }
+  setInterval(syncResults, 120000);
+  async function pullRoster() {
+    if (!NET) return;
+    try {
+      const o = await getJ('/api/roster');
+      (o.students || []).forEach(x => {
+        const ex = roster.students.find(y => y.id === x.id);
+        if (ex) Object.assign(ex, { first: x.first, last: x.last, grade: x.grade, pin: x.pin, email: x.email, lock: x.lock || null, domain: x.domain || '' });
+        else roster.students.push({ ...x, lock: x.lock || null, domain: x.domain || '', playSec: 0, breaks: 0 });
+      });
+      if (o.settings) { if (o.settings.sessionMin) teacherConfig.sessionMin = o.settings.sessionMin; if (typeof o.settings.audio === 'boolean') teacherConfig.audio = o.settings.audio; if (o.settings.rewards) teacherConfig.rewards = o.settings.rewards; if (o.settings.blocked) teacherConfig.blocked = o.settings.blocked; if (o.settings.bank) teacherConfig.bank = o.settings.bank; if (o.settings.lang) { teacherConfig.lang = o.settings.lang; applyLang(); } saveTeacher(); }
+      saveRoster(); paintWho();
+    } catch (e) {}
+  }
+
+  // ---- Duel ----
+  function seeded(seed, fn) {
+    const o = Math.random; let a = seed >>> 0;
+    Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    try { return fn(); } finally { Math.random = o; }
+  }
+  function netConnect() {
+    const st = state.student; if (!NET || !st || es) return;
+    es = new EventSource('/events?id=' + encodeURIComponent(st.id) + '&name=' + encodeURIComponent(st.first + ' ' + (st.last || '').charAt(0)));
+    const on = (n, f) => es.addEventListener(n, e => f(JSON.parse(e.data)));
+    on('lobby', L => { lobbyList = L; if ($('duelModal').classList.contains('open') && duelPhase === 'lobby') showLobby(); });
+    on('challenge', onChallenge); on('start', onStart); on('round', onRound); on('roundEnd', onRoundEnd); on('end', onEnd);
+    on('declined', d => { duelPhase = 'lobby'; showLobby(); $('duelBody').insertAdjacentHTML('afterbegin', `<p style="color:#b91c1c;font-weight:700">${esc(d.name)} said not now.</p>`); });
+    setTimeout(hb, 400);
+  }
+  function netDisconnect() { if (es) { es.close(); es = null; } }
+  function showLobby() {
+    duelPhase = 'lobby'; const me = state.student;
+    const rows = lobbyList.filter(p => p.id !== me.id).map(p => `<div class="fb-item" style="display:flex;justify-content:space-between;align-items:center"><span>${esc(p.name)} <small>${p.duel ? '⚔️ in a duel' : '🟢 free'}</small></span>${p.duel ? '' : `<button class="btn btn-primary" data-ch="${esc(p.id)}" data-nm="${esc(p.name)}">⚔️ Challenge</button>`}</div>`).join('')
+      || '<p style="color:#64748b">No one else is online yet. Ask a classmate to log in on this network!</p>';
+    $('duelBody').innerHTML = '<p style="margin-top:0">Same question for both players. First correct answer = <b>100</b> pts, second = <b>50</b>. Wrong answer = 3-second lockout. 5 rounds. Questions follow the lower-level player.</p>' + rows;
+  }
+  $('btnDuel').addEventListener('click', () => { if (state.isAssessment || state.duel) return; if (state.student) hb(); showDuelHome(); $('duelModal').classList.add('open'); });
+  $('dClose').addEventListener('click', () => $('duelModal').classList.remove('open'));
+  $('duelBody').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.ch) {
+      const r = await post('/api/duel/challenge', { from: state.student.id, to: b.dataset.ch });
+      duelPhase = 'wait'; $('duelBody').innerHTML = r.ok ? `<p>⏳ Waiting for ${esc(b.dataset.nm)} to accept…</p>` : '<p>That player is busy. Try someone else.</p>';
+    } else if (b.id === 'dAcc' || b.id === 'dDec') {
+      hb(); post('/api/duel/respond', { id: state.student.id, accept: b.id === 'dAcc' });
+      if (b.id === 'dDec') $('duelModal').classList.remove('open'); else $('duelBody').innerHTML = '<p>Starting…</p>';
+    } else if (b.id === 'dBack') { $('duelModal').classList.remove('open'); }
+  });
+  function onChallenge(d) {
+    if (state.isAssessment || state.duel) { post('/api/duel/respond', { id: state.student.id, accept: false }); return; }
+    duelPhase = 'ask'; sfx('go');
+    $('duelBody').innerHTML = `<h3 style="margin-top:0">⚔️ ${esc(d.from.name)} challenges you!</h3><div style="display:flex;gap:10px"><button class="btn btn-success" id="dAcc">Accept</button><button class="btn btn-secondary" id="dDec">Not now</button></div>`;
+    $('duelModal').classList.add('open');
+  }
+  const paintBar = () => { const du = state.duel; $('dbOpp').textContent = du.oppName; $('dbRound').textContent = du.round + '/' + du.rounds; $('dbMe').textContent = du.me; $('dbThem').textContent = du.opp; };
+  function onStart(d) {
+    const me = state.student || { id: d.myId, fame: 0 }, meId = d.myId || me.id, oppId = Object.keys(d.names).find(k => k !== meId);
+    state.duel = { id: d.duel, myId: meId, p2p: !!d.p2p, rounds: d.rounds, round: 0, me: 0, opp: 0, oppId, oppName: d.names[oppId], done: true,
+      prev: { track: state.track, grade: state.grade, diff: state.diff, ops: { ...state.ops }, srGrade: state.srGrade, srOn: { ...state.srOn } } };
+    const c = d.cfg;
+    if (c) { setTrack(c.track, true); Object.assign(state, { grade: c.grade, diff: c.diff, ops: { ...c.ops }, srGrade: c.srGrade, srOn: { ...c.srOn } }); }
+    $('duelModal').classList.remove('open'); $('duelBar').classList.add('active'); paintBar(); clearHint();
+    state.locked = true; state.userInput = ''; setFeedback('⚔️ Duel vs ' + state.duel.oppName + ' — get ready!', 'info');
+    setMascot('pointing', 'Same question for both of you. First correct answer wins the points!'); sfx('go');
+  }
+  function onRound(d) {
+    const du = state.duel; if (!du) return;
+    du.round = d.n; du.done = false;
+    state.currentQ = seeded(d.seed, generateQuestion);
+    state.userInput = ''; state.attempts = 0; state.wrongs = []; state.tags = []; state.locked = false; state.qStartTime = performance.now();
+    renderEquationStage(); paintBar(); setFeedback(`Round ${d.n}/${d.of} — GO!`, 'info'); setMascot('thinking', state.currentQ.prompt || 'First correct answer wins!');
+  }
+  function duelCorrect() {
+    state.locked = true; renderEquationStage('correct');
+    duelAnswer();
+    setFeedback('✅ Correct! Waiting for the result…', 'good'); sfx('ok');
+  }
+  function duelWrong() {
+    state.locked = true; renderEquationStage('wrong'); state.userInput = ''; setFeedback('❌ Wrong — locked out for 3 seconds!', 'bad'); sfx('bad');
+    setTimeout(() => { if (state.duel && !state.duel.done) { state.locked = false; renderEquationStage(); setFeedback('Try again!', 'info'); } }, 3000);
+  }
+  function onRoundEnd(d) {
+    const du = state.duel; if (!du) return;
+    du.done = true; state.locked = true;
+    const me = du.myId; du.me = d.scores[me] || 0; du.opp = d.scores[du.oppId] || 0; paintBar();
+    const q = state.currentQ, a = q.answerDisplay || q.answer;
+    setFeedback(d.winner === me ? `⚡ You were first! +100 (answer: ${a})` : d.pts[me] ? `👍 Correct, +50 (answer: ${a})` : d.winner ? `${du.oppName} was first. Answer: ${a}` : `⏱️ Time's up. Answer: ${a}`, d.pts[me] ? 'good' : 'bad');
+  }
+  function onEnd(d) {
+    const du = state.duel; if (!du) return;
+    const me = state.student || { id: du.myId, fame: 0 }, m = d.scores[du.myId] || 0, o = d.scores[du.oppId] || 0;
+    const res = d.forfeit ? (d.forfeit === du.myId ? 'forfeit' : 'win') : m > o ? 'win' : m < o ? 'loss' : 'draw';
+    try { const L = JSON.parse(localStorage.getItem('rabbit_math_duels_v1') || '[]'); L.push({ ts: Date.now(), me: me.id, opp: du.oppId, oppName: du.oppName, myScore: m, oppScore: o, result: res }); localStorage.setItem('rabbit_math_duels_v1', JSON.stringify(L.slice(-200))); } catch (e) {}
+    const pv = du.prev; state.duel = null; setTrack(pv.track, true);
+    Object.assign(state, { grade: pv.grade, diff: pv.diff, ops: pv.ops, srGrade: pv.srGrade, srOn: pv.srOn });
+    $('duelBar').classList.remove('active');
+    me.fame = (me.fame || 0) + (res === 'win' ? 100 : 30); saveRoster(); paintCrowd();
+    duelPhase = 'done';
+    $('duelBody').innerHTML = `<h3 style="margin-top:0">${res === 'win' ? '🏆 You win!' : res === 'draw' ? '🤝 Draw!' : 'Good game!'}</h3><p>You ${m} – ${o} ${esc(du.oppName)}${d.forfeit ? ' (forfeit)' : ''}</p><button class="btn btn-success" id="dBack">Back to practice</button>`;
+    $('duelModal').classList.add('open'); sfx(res === 'win' ? 'up' : 'ok'); loadNextQuestion();
+  }
+  $('btnForfeit').addEventListener('click', () => { if (state.duel) duelLeave(); });
+
+  // ---- Teacher: Live Class tab ----
+  async function renderLive() {
+    if ($('tabLive').style.display === 'none') { clearInterval(window.__liveT); return; }
+    $('liveAudio').checked = teacherConfig.audio !== false;
+    if (!NET) { $('liveBody').innerHTML = '<p style="color:#64748b">Open this page through the classroom server (<code>node server.js</code>) to use live class features.</p>'; return; }
+    const L = await getJ('/api/live').catch(() => []);
+    const a = $('lvA') && $('lvA').value, b = $('lvB') && $('lvB').value;
+    const opts = L.filter(p => !p.duel).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+    $('liveBody').innerHTML = '<table class="report-table"><tr><th>Student</th><th>Status</th><th>Level</th><th>Grade</th><th>Score</th><th>Streak</th><th>Rank</th></tr>' +
+      L.map(p => { const i = p.info || {}, rk = rankOf(i.fame || 0); return `<tr><td>${esc(p.name)}</td><td>${p.duel ? '⚔️ duel' : esc(i.state || 'online')}</td><td>${i.lvl || ''}</td><td>${i.grade || ''}</td><td>${i.score || 0}</td><td>${i.streak || 0}</td><td>${rk[2]} ${rk[1]}</td></tr>`; }).join('') + '</table>' +
+      (L.length ? '' : '<p style="color:#64748b">No students online yet.</p>') +
+      `<div style="margin-top:10px">⚔️ Pair two players: <select id="lvA">${opts}</select> vs <select id="lvB">${opts}</select> <button class="btn btn-purple" id="btnPair">Start duel</button></div>`;
+    if (a) $('lvA').value = a; if (b) $('lvB').value = b;
+  }
+  $('tabBtnLive').addEventListener('click', () => showTab('live'));
+  $('liveBody').addEventListener('click', async e => {
+    if (e.target.id !== 'btnPair') return;
+    const r = await post('/api/duel/pair', { a: $('lvA').value, b: $('lvB').value });
+    if (!r.ok) alert('Could not start the duel (two different players must be online and free).');
+  });
+  $('btnPublish').addEventListener('click', async () => {
+    if (!NET) { alert('Open this page through the classroom server first.'); return; }
+    await post('/api/roster', { students: roster.students.map(x => ({ id: x.id, first: x.first, last: x.last, grade: x.grade, pin: x.pin, email: x.email, level: x.level, lock: x.lock, domain: x.domain })),
+      settings: { sessionMin: teacherConfig.sessionMin || 5, audio: teacherConfig.audio !== false, rewards: teacherConfig.rewards || [], blocked: teacherConfig.blocked || {}, bank: teacherConfig.bank || [], lang: teacherConfig.lang || 'en' } });
+    alert('Roster published. Student devices on this network receive it automatically.');
+  });
+  $('btnPullRes').addEventListener('click', async () => {
+    if (!NET) { alert('Open this page through the classroom server first.'); return; }
+    const o = await getJ('/api/results').catch(() => ({})); let n = 0;
+    Object.values(o).forEach(p => { try { importPayload(p); n++; } catch (e) {} });
+    alert(`Imported results for ${n} student(s).`); renderClass();
+  });
+  $('liveAudio').addEventListener('change', e => { teacherConfig.audio = e.target.checked; saveTeacher(); paintWho(); if (!audOK()) stopMusic(); });
+
+  paintCrowd();
+  if (NET) pullRoster().then(() => { if (roster.students.length && !state.student) $('loginModal').classList.add('open'); });
+
+  /* ===== 16. CODE-ONLY DUEL (WebRTC, no server) + REWARD TRACKS ===== */
+  const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+  const P2P = { pc: null, ch: null, role: null, ref: null };
+  const myName = () => state.student ? state.student.first + ' ' + (state.student.last || '').charAt(0) : 'Guest';
+  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const ub64 = x => Uint8Array.from(atob(x), c => c.charCodeAt(0));
+  async function pack(desc) {
+    const str = JSON.stringify(desc);
+    if (window.CompressionStream) {
+      const cs = new CompressionStream('deflate-raw'), w = cs.writable.getWriter(); w.write(new TextEncoder().encode(str)); w.close();
+      return 'Z' + b64(await new Response(cs.readable).arrayBuffer());
+    }
+    return 'P' + btoa(unescape(encodeURIComponent(str)));
+  }
+  async function unpack(code) {
+    code = code.replace(/\s+/g, '');
+    if (code[0] === 'Z') {
+      const ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter(); w.write(ub64(code.slice(1))); w.close();
+      return JSON.parse(await new Response(ds.readable).text());
+    }
+    return JSON.parse(decodeURIComponent(escape(atob(code.slice(1)))));
+  }
+  const gathered = pc => new Promise(res => {
+    if (pc.iceGatheringState === 'complete') return res();
+    const f = () => { if (pc.iceGatheringState === 'complete') { pc.removeEventListener('icegatheringstatechange', f); res(); } };
+    pc.addEventListener('icegatheringstatechange', f); setTimeout(res, 4000);
+  });
+  const evLocal = (ev, d) => { ({ start: onStart, round: onRound, roundEnd: onRoundEnd, end: onEnd })[ev](d); if (ev === 'end' && d.p2p) setTimeout(p2pClose, 500); };
+  function p2pClose() { const c = P2P.ch, pc = P2P.pc; P2P.ch = P2P.pc = P2P.ref = null; try { c && c.close(); pc && pc.close(); } catch (e) {} }
+  function setupCh(ch) {
+    P2P.ch = ch;
+    ch.onopen = () => { if (P2P.role === 'guest') ch.send(JSON.stringify({ t: 'hello', id: state.student ? state.student.id : 'guest', name: myName(), lvl: myLvl(), cfg: myCfg() })); if ($('p2Msg')) $('p2Msg').textContent = 'Connected! Starting…'; };
+    ch.onmessage = e => {
+      const m = JSON.parse(e.data);
+      if (m.t === 'hello' && P2P.role === 'host') refStart(m);
+      else if (m.t === 'answer' && P2P.role === 'host' && P2P.ref) refAnswer(P2P.ref.b);
+      else if (m.t === 'leave' && P2P.role === 'host' && P2P.ref) refLeave(P2P.ref.b);
+      else if (m.t === 'ev') evLocal(m.ev, m.data);
+    };
+    ch.onclose = () => {
+      const du = state.duel;
+      if (du && du.p2p) { P2P.ref && (clearTimeout(P2P.ref.next), P2P.ref.cur && clearTimeout(P2P.ref.cur.t)); evLocal('end', { scores: { [du.myId]: du.me, [du.oppId]: du.opp }, forfeit: du.oppId, p2p: true }); }
+    };
+  }
+  // The host's browser acts as the referee (same rules as the classroom server)
+  function refEmit(ev, data) {
+    const R = P2P.ref; if (!R) return;
+    if (P2P.ch && P2P.ch.readyState === 'open') P2P.ch.send(JSON.stringify({ t: 'ev', ev, data: { ...data, myId: R.b, p2p: true } }));
+    evLocal(ev, { ...data, myId: R.a, p2p: true });
+  }
+  function refStart(g) {
+    const hid = state.student ? state.student.id : 'host', gid = g.id === hid ? g.id + '_2' : g.id;
+    const R = P2P.ref = { id: 'p' + Date.now(), a: hid, b: gid, rounds: 5, round: 0, scores: { [hid]: 0, [gid]: 0 }, cur: null, next: null };
+    refEmit('start', { duel: R.id, names: { [hid]: myName(), [gid]: g.name }, cfg: myLvl() <= g.lvl ? myCfg() : g.cfg, rounds: R.rounds });
+    R.next = setTimeout(refRound, 4000);
+  }
+  function refRound() {
+    const R = P2P.ref; if (!R) return; R.round++;
+    R.cur = { seed: (Math.random() * 2147483647) | 0, got: {}, t: setTimeout(refEnd, 25000), g: null };
+    refEmit('round', { n: R.round, of: R.rounds, seed: R.cur.seed });
+  }
+  function refEnd() {
+    const R = P2P.ref, c = R && R.cur; if (!c) return; R.cur = null; clearTimeout(c.t); clearTimeout(c.g);
+    const pts = {}; let winner = null;
+    Object.keys(c.got).forEach(id => { pts[id] = c.got[id] === 1 ? 100 : 50; R.scores[id] += pts[id]; if (c.got[id] === 1) winner = id; });
+    refEmit('roundEnd', { n: R.round, pts, scores: R.scores, winner });
+    R.next = setTimeout(() => { if (R.round >= R.rounds) refEmit('end', { scores: R.scores }); else refRound(); }, R.round >= R.rounds ? 3000 : 3500);
+  }
+  function refAnswer(id) {
+    const R = P2P.ref, c = R && R.cur; if (!c || c.got[id]) return;
+    const rank = Object.keys(c.got).length + 1; c.got[id] = rank;
+    if (rank === 1) c.g = setTimeout(refEnd, 8000); else refEnd();
+  }
+  function refLeave(id) {
+    const R = P2P.ref; if (!R) return; clearTimeout(R.next); if (R.cur) { clearTimeout(R.cur.t); clearTimeout(R.cur.g); R.cur = null; }
+    refEmit('end', { scores: R.scores, forfeit: id });
+  }
+  function duelAnswer() {
+    const du = state.duel;
+    if (!du.p2p) post('/api/duel/answer', { duel: du.id, id: du.myId, correct: true });
+    else if (P2P.role === 'host') refAnswer(du.myId); else P2P.ch && P2P.ch.send(JSON.stringify({ t: 'answer' }));
+  }
+  function duelLeave() {
+    const du = state.duel;
+    if (!du.p2p) post('/api/duel/leave', { id: du.myId });
+    else if (P2P.role === 'host') refLeave(du.myId); else P2P.ch && P2P.ch.send(JSON.stringify({ t: 'leave' }));
+  }
+  const box = (id, v, ro) => `<textarea id="${id}" rows="4" ${ro ? 'readonly' : ''} style="width:100%;border:2px solid #cbd5e1;border-radius:10px;padding:8px;font-size:.78rem;word-break:break-all">${esc(v)}</textarea>`;
+  function showDuelHome() {
+    duelPhase = 'home';
+    $('duelBody').innerHTML = `<p style="margin-top:0">How do you want to play?</p><div style="display:flex;flex-direction:column;gap:8px">
+      ${NET && state.student ? '<button class="btn btn-primary" id="dHomeLobby">🏫 Class lobby (teacher server)</button>' : ''}
+      <button class="btn btn-purple" id="dHomeHost">🔗 Start a game — get a code</button>
+      <button class="btn btn-secondary" id="dHomeJoin">🔑 Join a friend's game — enter a code</button></div>
+      <p style="color:#64748b;font-size:.82rem">Code duels need no server or teacher. You and a friend swap two short codes (chat, message, or read them out). Both devices should be on the same Wi-Fi or have internet.</p>`;
+  }
+  async function hostNew() {
+    p2pClose(); P2P.role = 'host'; const pc = P2P.pc = new RTCPeerConnection(ICE); setupCh(pc.createDataChannel('duel'));
+    $('duelBody').innerHTML = '<p>Creating your code…</p>';
+    await pc.setLocalDescription(await pc.createOffer()); await gathered(pc);
+    const code = await pack(pc.localDescription);
+    $('duelBody').innerHTML = `<p style="margin-top:0"><b>1.</b> Send this code to your friend:</p>${box('p2Out', code, true)}<button class="btn btn-secondary" id="p2Copy">📋 Copy</button>
+      <p><b>2.</b> Paste their reply code here:</p>${box('p2In', '')}<button class="btn btn-success" id="p2Connect">Connect</button><p id="p2Msg"></p>`;
+  }
+  async function hostFinish() {
+    try { await P2P.pc.setRemoteDescription(await unpack($('p2In').value)); $('p2Msg').textContent = 'Connecting…'; }
+    catch (e) { $('p2Msg').textContent = 'That code did not work. Check you pasted the whole reply code.'; }
+  }
+  async function guestJoin() {
+    try {
+      const offer = await unpack($('p2In').value); p2pClose(); P2P.role = 'guest';
+      const pc = P2P.pc = new RTCPeerConnection(ICE); pc.ondatachannel = e => setupCh(e.channel);
+      await pc.setRemoteDescription(offer); await pc.setLocalDescription(await pc.createAnswer());
+      $('p2Msg').textContent = 'Creating reply code…'; await gathered(pc);
+      const code = await pack(pc.localDescription);
+      $('duelBody').innerHTML = `<p style="margin-top:0">Send this reply code back to your friend, then wait:</p>${box('p2Out', code, true)}<button class="btn btn-secondary" id="p2Copy">📋 Copy</button><p id="p2Msg">Waiting for your friend to connect…</p>`;
+    } catch (e) { if ($('p2Msg')) $('p2Msg').textContent = 'That code did not work.'; }
+  }
+  $('duelBody').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'dHomeLobby') { hb(); showLobby(); }
+    else if (b.id === 'dHomeHost') hostNew();
+    else if (b.id === 'dHomeJoin') { duelPhase = 'join'; $('duelBody').innerHTML = `<p style="margin-top:0">Paste your friend's code:</p>${box('p2In', '')}<button class="btn btn-success" id="p2Join">Create my reply code</button><p id="p2Msg"></p>`; }
+    else if (b.id === 'p2Join') guestJoin();
+    else if (b.id === 'p2Connect') hostFinish();
+    else if (b.id === 'p2Copy') { const t = $('p2Out'); t.select(); if (navigator.clipboard) navigator.clipboard.writeText(t.value).catch(() => {}); }
+  });
+
+  // ---- Reward music (teacher list; unlocked by completing assessments) ----
+  const rewards = () => teacherConfig.rewards || [];
+  function parseRewards(txt) {
+    return txt.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+      const [a, ...b] = l.split('|'), url = (b.length ? b.join('|') : a).trim();
+      return { title: (b.length ? a : url.split('/').pop().replace(/\.[a-z0-9]+$/i, '')).trim(), url };
+    });
+  }
+  function fillRewards() { $('rwList').value = rewards().map(t => t.title + ' | ' + t.url).join('\n'); }
+  $('btnRwSave').addEventListener('click', () => {
+    teacherConfig.rewards = parseRewards($('rwList').value); saveTeacher();
+    alert(`Saved ${teacherConfig.rewards.length} reward track(s). Publish the roster (or export the class file) to send them to students.`);
+  });
+  $('btnRwScan').addEventListener('click', async () => {
+    if (!NET) { alert('Open this page through the classroom server to scan its music folder.'); return; }
+    const L = await getJ('/api/music').catch(() => []);
+    if (!L.length) { alert("No audio files found in the server's music folder."); return; }
+    $('rwList').value = L.map(t => t.title + ' | ' + t.url).join('\n');
+  });
+  function rewardOpts() {
+    const un = (state.student && state.student.unlocked) || [];
+    return rewards().map(t => `<option value="r:${esc(t.url)}" ${un.includes(t.url) ? '' : 'disabled'}>${un.includes(t.url) ? '🎁' : '🔒'} ${esc(t.title)}</option>`).join('');
+  }
+  function unlockReward(reason) {
+    const st = state.student, list = rewards();
+    if (!st || !/^Completed all/.test(reason) || !list.length) return;
+    st.unlocked = st.unlocked || [];
+    const t = list.find(x => !st.unlocked.includes(x.url)); if (!t) return;
+    st.unlocked.push(t.url); saveRoster(); syncResults();
+    $('rwName').textContent = '🎵 ' + t.title; $('rewardModal').dataset.url = t.url; $('rewardModal').classList.add('open'); sfx('up');
+  }
+  $('rwPlay').addEventListener('click', () => { aud.on = true; aud.track = 'r:' + $('rewardModal').dataset.url; saveAud(); actx(); startMusic(); $('rewardModal').classList.remove('open'); });
+  $('rwLater').addEventListener('click', () => $('rewardModal').classList.remove('open'));
+
+  /* ===== 17. HINTS, QUESTION PREVIEW & BANK, ACCESSIBILITY, LANGUAGES ===== */
+  // ---- Hints & worked examples ----
+  const TIPS = {
+    pat: 'Look at how each step changes. Find the rule (add, subtract or repeat), then use it for the next step.',
+    meas: 'Check the units first: 1 m = 100 cm, 1 kg = 1 000 g, 1 l = 1 000 ml. On a clock the short hand shows the hour.',
+    shape: 'Sides are straight edges. Corners (vertices) are where sides meet. On 3D shapes, faces are flat surfaces and edges are where faces meet.',
+    data: 'Read the key first (one picture = how many?). Count the pictures in each row, then multiply by the key.',
+    add: 'Line up the place values and add from the ones, carrying when you reach 10.', sub: 'Line up the place values and subtract from the ones, borrowing when you need to.',
+    mul: 'Break the multiplication into easier parts, or use skip counting.', div: 'Division is sharing equally. Use the matching multiplication fact.',
+    frac: 'The bottom number shows how many equal parts. The top number shows how many parts we have.',
+    ord: 'Brackets first, then × and ÷, then + and −. Work from left to right.',
+    pv: 'Write the number in a place-value chart. The value of a digit = the digit × its place (ones, tens, hundreds…).',
+    fac: 'Factors multiply to make the number. Multiples are in its times table. LCM: list multiples. HCF: list factors.',
+    frc: 'Make the bottoms (denominators) the same before adding or subtracting. Then work with the tops (numerators).',
+    dec: 'Line up the decimal points. For × and ÷ ignore the point, calculate, then put it back.',
+    pct: 'Percent means "out of 100". 10% = ÷10, 50% = half, 25% = a quarter.', rat: 'A ratio compares amounts. Divide or multiply both parts by the same number.',
+    int: 'Same signs: add and keep the sign. Different signs: subtract and keep the sign of the bigger number. Negative × negative = positive.',
+    exp: 'A square is a number times itself (n × n). A cube is n × n × n. Roots go the other way.', alg: 'Do the opposite operation on both sides until x is alone.',
+    geo: 'Rectangle area = l × w. Triangle area = ½ × b × h. Circle: area = π × r², circumference = 2 × π × r. Angles: straight line = 180°, triangle = 180°.',
+    mea: 'Check the units first, then convert. For time, count up in hours and minutes.', dat: 'Mean = total ÷ count. Median = middle after ordering. Mode = most often. Range = biggest − smallest.'
+  };
+  const bar = (n, d) => `<div class="fb">${Array.from({ length: d }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
+  const dots = (a, b) => a * b > 144 ? '' : `<div style="display:inline-grid;grid-template-columns:repeat(${b},16px);gap:3px;margin:6px 0">${'<span class="dot"></span>'.repeat(a * b)}</div>`;
+  const nline = (a, b, sub) => `<svg viewBox="0 0 320 70" width="300" height="66"><line x1="20" y1="48" x2="300" y2="48" stroke="#334155" stroke-width="3"/>
+    <circle cx="50" cy="48" r="6" fill="#f97316"/><circle cx="270" cy="48" r="6" fill="#a855f7"/>
+    <path d="M${sub ? 270 : 50} 40 Q160 0 ${sub ? 50 : 270} 40" fill="none" stroke="#3b82f6" stroke-width="3"/>
+    <text x="${sub ? 270 : 50}" y="66" text-anchor="middle" font-weight="800">${sub ? a : a}</text><text x="${sub ? 50 : 270}" y="66" text-anchor="middle" font-weight="800">?</text>
+    <text x="160" y="16" text-anchor="middle" font-weight="800" fill="#1d4ed8">${sub ? '−' : '+'}${b}</text></svg>`;
+  function buildHint(q) {
+    const t = q.tokens, eq = t.indexOf('='), L = eq < 0 ? t : t.slice(0, eq), isN = x => /^-?[\d.]+$/.test(x);
+    let steps = [], vis = '';
+    if (L.length === 3 && isN(L[0]) && isN(L[2]) && '+−×÷'.includes(L[1])) {
+      const a = +L[0], b = +L[2], op = L[1], whole = Number.isInteger(a) && Number.isInteger(b), tn = Math.floor(b / 10) * 10, on = b % 10;
+      if (op === '+') {
+        if (whole && b >= 10 && on) steps = [`Break ${b} into ${tn} and ${on}.`, `Add the tens: ${a} + ${tn} = ${a + tn}.`, `Now add the ones: ${a + tn} + ${on} = ?`];
+        else steps = ['Line up the digits (or decimal points) and add column by column, starting at the ones.'];
+        if (whole && a + b <= 200) vis = nline(a, b, false);
+      } else if (op === '−') {
+        if (whole && b >= 10 && on) steps = [`Break ${b} into ${tn} and ${on}.`, `Take away the tens: ${a} − ${tn} = ${a - tn}.`, `Now take away the ones: ${a - tn} − ${on} = ?`];
+        else steps = [`Think: how far is it from ${b} up to ${a}?`, 'Or line up the digits and subtract column by column, borrowing when needed.'];
+        if (whole && a <= 200) vis = nline(a, b, true);
+      } else if (op === '×') {
+        if (whole && b >= 10 && on && a < 1000) steps = [`Break ${b} into ${tn} and ${on}.`, `${a} × ${tn} = ${a * tn}`, `${a} × ${on} = ${a * on}`, `Add the two parts: ${a * tn} + ${a * on} = ?`];
+        else if (whole && a <= 12 && b <= 12) { steps = [`Think of ${a} rows with ${b} in each row.`, `Skip count by ${b}, ${a} times.`]; vis = dots(a, b); }
+        else steps = ['Ignore any decimal points and multiply. Then count the decimal places and put the point back.'];
+      } else {
+        steps = [`Ask: ${b} × ? = ${a}.`, `Count up in the ${b} times table (${b}, ${b * 2}, ${b * 3}, …) until you reach ${a}.`];
+        if (whole && a <= 60 && b > 0 && a % b === 0) vis = `<div>Share ${a} into groups of ${b}:</div>` + dots(a / b, b);
+      }
+    } else if (L.includes('?') && L.includes('×') && eq >= 0 && isN(t[eq + 1] || '') && isN(L[0])) {
+      steps = [`${L[0]} × ? = ${t[eq + 1]}. Use division: ${t[eq + 1]} ÷ ${L[0]} = ?`];
+    } else if (t.some(x => /^(\d+|\?)\/\d+$/.test(x))) {
+      t.filter(x => /^\d+\/\d+$/.test(x)).slice(0, 2).forEach(f => { const [n, d] = f.split('/').map(Number); if (d <= 12) vis += `<div>${f}</div>` + bar(n, d); });
+      const eqf = t.find(x => /^\?\/\d+$/.test(x)), f0 = t.find(x => /^\d+\/\d+$/.test(x));
+      if (t.includes('=') && eqf && f0 && t.length === 3) { const [, b] = f0.split('/').map(Number), n2 = +eqf.split('/')[1]; if (b && n2 % b === 0) steps = [`The bottom changed from ${b} to ${n2}: ${n2} ÷ ${b} = ${n2 / b}.`, `Do the same to the top number.`]; }
+      else if (t.includes('+') || t.includes('−')) steps = ['Same bottom number? Then add or subtract only the top numbers.', 'Different bottoms? Change them to a common bottom number first.'];
+    } else if (t.includes('(')) {
+      const i = t.indexOf('('), j = t.indexOf(')', i);
+      try { const inner = t.slice(i + 1, j).join(' ').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-'); steps = ['Brackets first!', `( ${t.slice(i + 1, j).join(' ')} ) = ${Function('return ' + inner)()}`, 'Then × and ÷, then + and −, from left to right.']; } catch (e) {}
+    }
+    return { vis, steps, tip: TIPS[q.skill] || TIPS[q.domain] || '' };
+  }
+  function clearHint() {
+    $('hintBody').style.display = 'none'; $('hintBody').innerHTML = ''; $('btnHint').classList.remove('pulse');
+    const q = state.currentQ; $('hintBar').style.display = (state.isAssessment || state.duel) ? 'none' : '';
+    $('btnHint').style.display = q && q.domain === 'custom' ? 'none' : '';
+  }
+  function offerHint() { if (state.attempts >= 2) $('btnHint').classList.add('pulse'); }
+  $('btnHint').addEventListener('click', () => {
+    const h = buildHint(state.currentQ); state.hinted = true; $('btnHint').classList.remove('pulse');
+    $('hintBody').innerHTML = h.vis + (h.steps.length ? '<ol>' + h.steps.map(x => `<li>${esc(tr(x))}</li>`).join('') + '</ol>' : '') + (h.tip ? `<div class="tip">💡 ${esc(h.tip)}</div>` : '');
+    $('hintBody').style.display = 'block';
+  });
+
+  // ---- Question source: blocked skills + teacher bank ----
+  const blocked = () => teacherConfig.blocked || (teacherConfig.blocked = {});
+  const bkey = q => q.track === 'sr' ? `s:${q.domain}:${q.grade}` : `c:${q.grade}:${q.domain}`;
+  function parseBank(txt) {
+    const out = []; let bad = 0;
+    txt.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+      const p = l.split('|').map(x => x.trim());
+      if (p.length < 2 || !p[0] || !p[1]) { bad++; return; }
+      const wrong = (p[2] || '').split(';').map(x => x.trim()).filter(Boolean);
+      if (wrong.length) out.push({ q: p[0], a: p[1], w: wrong });
+      else if (!isNaN(parseFloat(p[1])) && isFinite(p[1])) out.push({ q: p[0], a: p[1] });
+      else bad++;
+    });
+    return { out, bad };
+  }
+  function bankQuestion() {
+    const B = teacherConfig.bank || []; if (!B.length) return null;
+    state.bankUsed = state.bankUsed || [];
+    let pool = B.map((_, i) => i).filter(i => !state.bankUsed.includes(i)); if (!pool.length) { state.bankUsed = []; pool = B.map((_, i) => i); }
+    const i = pool[Math.floor(Math.random() * pool.length)], b = B[i]; state.bankUsed.push(i);
+    const q = { domain: 'custom', skill: 'custom', grade: state.grade, diff: state.diff, prompt: b.q, tokens: ['?'], text: b.q + ' | ?', decimal: !Number.isInteger(+b.a) };
+    if (b.w) { q.isChoiceOnly = true; q.answer = b.a; q.choices = [b.a, ...b.w].sort(() => Math.random() - 0.5).map(c => ({ value: c, html: esc(c) })); }
+    else q.answer = +b.a;
+    return q;
+  }
+  function nextQuestion() {
+    const mode = teacherConfig.bankMode || 'gen';
+    if (state.isAssessment && mode !== 'gen' && (mode === 'bank' || Math.random() < 0.5)) { const b = bankQuestion(); if (b) return b; }
+    let q; for (let i = 0; i < 30; i++) { q = generateQuestion(); if (!blocked()[bkey(q)]) break; } return q;
+  }
+
+  // ---- Teacher: Questions tab (preview + switch off + bank) ----
+  function qFill() {
+    const sr = $('qTrack').value === 'sr', g = $('qGrade'), sk = $('qSkill'), cg = +g.value || (sr ? 5 : 3);
+    g.innerHTML = (sr ? [5, 6, 7] : [1, 2, 3, 4, 5]).map(x => `<option value="${x}" ${x === cg ? 'selected' : ''}>Grade ${x}</option>`).join('');
+    const gg = +g.value;
+    sk.innerHTML = sr ? SR_SUBS.filter(x => x.g.includes(gg)).map(x => `<option value="${x.k}">${esc(x.n)}</option>`).join('') : DOMS.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('');
+    qSyncAllow();
+  }
+  function qCurKey() { const sr = $('qTrack').value === 'sr'; return sr ? `s:${$('qSkill').value}:${$('qGrade').value}` : `c:${$('qGrade').value}:${$('qSkill').value}`; }
+  function qSyncAllow() { $('qAllow').checked = !blocked()[qCurKey()]; }
+  function renderBlocked() {
+    const ks = Object.keys(blocked()).filter(k => blocked()[k]);
+    $('qBlocked').innerHTML = ks.length ? ks.map(k => `<span class="rchip on" style="background:#fee2e2;border-color:#fecaca;color:#991b1b;margin:0 6px 6px 0;display:inline-block">${esc(k.startsWith('s:') ? 'Gr ' + k.split(':')[2] + ' ' + (SR_SUBS.find(x => x.k === k.split(':')[1]) || { n: k }).n : 'Gr ' + k.split(':')[1] + ' ' + ((DOMS.find(x => x[0] === k.split(':')[2]) || [0, k])[1]))} <b data-un="${esc(k)}" style="cursor:pointer">✕</b></span>`).join('') : '<span style="color:#64748b">Nothing switched off.</span>';
+  }
+  function qSample() {
+    const sr = $('qTrack').value === 'sr', g = +$('qGrade').value, sk = $('qSkill').value, snap = { track: state.track, grade: state.grade, diff: state.diff, ops: state.ops, srGrade: state.srGrade, srOn: state.srOn };
+    const rows = [];
+    try {
+      state.diff = $('qDiff').value;
+      if (sr) { state.track = 'sr'; state.srGrade = g; state.srOn = Object.fromEntries(SR.map(x => [x[0], x[0] === (SR_SUBS.find(z => z.k === sk) || {}).sk])); }
+      else { state.track = 'caps'; state.grade = g; state.ops = Object.fromEntries(DOMS.map(([k]) => [k, k === sk])); }
+      for (let i = 0, tries = 0; rows.length < 20 && tries < 400; tries++) { const q = generateQuestion(); if (sr && q.domain !== sk) continue; rows.push(q); i++; }
+    } finally { Object.assign(state, snap); }
+    $('qPreview').innerHTML = '<table class="report-table"><tr><th>#</th><th>Question</th><th>Answer</th></tr>' + rows.map((q, i) => `<tr><td>${i + 1}</td><td>${esc((q.prompt ? q.prompt + ' — ' : '') + q.tokens.join(' '))}</td><td>${esc(q.answerDisplay || q.answer)}</td></tr>`).join('') + '</table>';
+  }
+  function renderQ() { if (!$('qGrade').options.length) qFill(); renderBlocked(); $('qBank').value = (teacherConfig.bank || []).map(b => b.q + ' | ' + b.a + (b.w ? ' | ' + b.w.join(' ; ') : '')).join('\n'); }
+  $('tabBtnQ').addEventListener('click', () => showTab('q'));
+  $('qTrack').addEventListener('change', () => { $('qGrade').innerHTML = ''; qFill(); });
+  $('qGrade').addEventListener('change', qFill); $('qSkill').addEventListener('change', qSyncAllow);
+  $('btnQGen').addEventListener('click', qSample);
+  $('qAllow').addEventListener('change', e => { blocked()[qCurKey()] = !e.target.checked; saveTeacher(); renderBlocked(); });
+  $('qBlocked').addEventListener('click', e => { const k = e.target.dataset.un; if (k) { delete blocked()[k]; saveTeacher(); renderBlocked(); qSyncAllow(); } });
+  $('btnQBank').addEventListener('click', () => {
+    const r = parseBank($('qBank').value); teacherConfig.bank = r.out; saveTeacher();
+    $('qBankMsg').textContent = `Saved ${r.out.length} question(s)` + (r.bad ? `, skipped ${r.bad} line(s) (check the format)` : '') + '. Publish the roster to send them to students.';
+  });
+
+  // ---- Accessibility, read aloud, languages ----
+  const TR = [['🎉 Awesome!', '🎉 Fantasties!', '🎉 Kuhle kakhulu!'], ['Spot on!', 'Reg so!', 'Kulungile impela!'], ['Not quite', 'Amper reg', 'Akulungile kahle'], ['Try again!', 'Probeer weer!', 'Zama futhi!'],
+    ['Take your time and solve for the missing number!', 'Neem jou tyd en vind die ontbrekende getal!', 'Thatha isikhathi sakho uthole inombolo elahlekile!'], ['Level up!', 'Vlak op!', 'Ukhuphuke ileveli!'], ['Look closely and try again!', 'Kyk mooi en probeer weer!', 'Bheka kahle futhi uzame futhi!'],
+    ['Type your answer using the number buttons or your keyboard!', 'Tik jou antwoord met die getalknoppies of jou sleutelbord!', 'Thayipha impendulo yakho usebenzisa izinkinobho zezinombolo noma ikhibhodi yakho!'],
+    ['Look at something far away and blink slowly.', 'Kyk na iets ver weg en knip stadig.', 'Buka into ekude futhi ucwayize kancane.'], ['Brackets first!', 'Hakies eerste!', 'Okungaphakathi kwamabhrekhethi kuqala!'],
+    ['Then × and ÷, then + and −, from left to right.', 'Dan × en ÷, dan + en −, van links na regs.', 'Bese × no ÷, bese + no −, kusuka kwesobunxele kuye kwesokudla.']];
+  const UI = { btnLogin: ["Let's play!", 'Kom ons speel!', 'Asidlale!'], btnGuest: ['Guest', 'Gas', 'Isivakashi'], btnHint: ['💡 Show me how', '💡 Wys my hoe', '💡 Ngibonise'],
+    btnSubmit: ['✓ Check Answer (Enter)', '✓ Kontroleer antwoord (Enter)', '✓ Hlola impendulo (Enter)'], btnClear: ['Clear', 'Vee uit', 'Sula'], btnBackspace: ['⌫ Back', '⌫ Terug', '⌫ Emuva'],
+    btnReflect: ['💬 Finish & Reflect', '💬 Klaar & Besin', '💬 Qeda & Cabanga'], btnDuel: ['⚔️ Duel', '⚔️ Tweestryd', '⚔️ Umqhudelwano'], lgH: ['🐰 Student Login', '🐰 Leerder-aanmelding', '🐰 Ukungena Komfundi'],
+    eyeH: ['👀 Eye break!', '👀 Oogrus!', '👀 Ukuphumula Amehlo!'], eyeP: ['Look at something far away and blink slowly.', 'Kyk na iets ver weg en knip stadig.', 'Buka into ekude futhi ucwayize kancane.'] };
+  Object.keys(UI).forEach(id => { UI[id].orig = UI[id][0]; });
+  const a11y = Object.assign({ lang: '', zoom: '1', hc: false, rm: false, dys: false, auto: false }, (() => { try { return JSON.parse(localStorage.getItem('rabbit_math_a11y_v1')) || {}; } catch (e) { return {}; } })());
+  const curLang = () => a11y.lang || teacherConfig.lang || 'en', LI = { en: 0, af: 1, zu: 2 };
+  function tr(txt) { const i = LI[curLang()] || 0; if (!i || typeof txt !== 'string') return txt; TR.forEach(r => { if (txt.includes(r[0])) txt = txt.split(r[0]).join(r[i]); }); return txt; }
+  function applyLang() { const i = LI[curLang()] || 0; Object.keys(UI).forEach(id => { const el = $(id); if (el && !(id === 'btnLogin' && false)) el.textContent = UI[id][i]; }); }
+  function applyA11y() {
+    document.body.style.zoom = a11y.zoom; document.body.classList.toggle('hc', !!a11y.hc); document.body.classList.toggle('rm', !!a11y.rm); document.body.classList.toggle('dys', !!a11y.dys);
+    try { localStorage.setItem('rabbit_math_a11y_v1', JSON.stringify(a11y)); } catch (e) {} applyLang();
+  }
+  const SPEAK = { en: ['plus', 'minus', 'times', 'divided by', 'equals', 'what number', 'over'], af: ['plus', 'min', 'maal', 'gedeel deur', 'is gelyk aan', 'watter getal', 'oor'], zu: ['kanye no', 'susa', 'izikhathi', 'hlukanisa ngo', 'kulingana no', 'iyiphi inombolo', 'phezu kwe'] };
+  function speakQ() {
+    if (!window.speechSynthesis || !state.currentQ) return; const q = state.currentQ, w = SPEAK[curLang()] || SPEAK.en;
+    const m = { '+': w[0], '−': w[1], '×': w[2], '÷': w[3], '=': w[4] };
+    const parts = q.tokens.map(t => m[t] || (t === '?' ? w[5] : /^(\?|\d+)\/\d+$/.test(t) ? t.replace('?', w[5]).replace('/', ' ' + w[6] + ' ') : t));
+    const u = new SpeechSynthesisUtterance(((q.prompt ? q.prompt + '. ' : '') + parts.join(' ')).replace(/\|/g, ''));
+    u.lang = { en: 'en-ZA', af: 'af-ZA', zu: 'zu-ZA' }[curLang()] || 'en-ZA'; speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+  function autoRead() { if (a11y.auto) setTimeout(speakQ, 150); }
+  $('btnSpeak').addEventListener('click', speakQ);
+  $('btnA11y').addEventListener('click', () => {
+    $('a11yLang').value = a11y.lang; $('a11yZoom').value = a11y.zoom; $('a11yHc').checked = a11y.hc; $('a11yRm').checked = a11y.rm; $('a11yDys').checked = a11y.dys; $('a11yAuto').checked = a11y.auto;
+    $('a11yModal').classList.add('open');
+  });
+  $('btnA11yDone').addEventListener('click', () => $('a11yModal').classList.remove('open'));
+  [['a11yLang', 'lang'], ['a11yZoom', 'zoom']].forEach(([id, k]) => $(id).addEventListener('change', e => { a11y[k] = e.target.value; applyA11y(); }));
+  [['a11yHc', 'hc'], ['a11yRm', 'rm'], ['a11yDys', 'dys'], ['a11yAuto', 'auto']].forEach(([id, k]) => $(id).addEventListener('change', e => { a11y[k] = e.target.checked; applyA11y(); }));
+  applyA11y();
+  if ('serviceWorker' in navigator && window.isSecureContext && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   /* =========================================================
      14. BOOTSTRAP
