@@ -1,0 +1,5 @@
+/* Accessibility modes (must load last so they override earlier rules) */
+body.hc{background:#fff!important;color:#000}body.hc .card,body.hc .modal,body.hc .topbar{background:#fff;border-color:#000}
+body.hc .btn{border:2px solid #000!important}body.hc .tile-unit,body.hc .answer-slot{border-color:#000}
+body.rm *{animation:none!important;transition:none!important}
+body.dys *{font-family:Verdana,Arial,sans-serif!important;letter-spacing:.04em}

@@ -1,0 +1,28 @@
+/* Teacher dashboard: report tables, tabs, heatmaps, feedback feed */
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 0.88rem;
+}
+
+.report-table th, .report-table td {
+  border: 1px solid #e2e8f0;
+  padding: 7px 9px;
+  text-align: left;
+}
+
+.report-table th {
+  background: #f8fafc;
+}
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.tab-btn { border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 12px; padding: 8px 14px; font-weight: 800; cursor: pointer; }
+.tab-btn.on { background: #f3e8ff; border-color: #a855f7; color: #7e22ce; }
+.heat { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: .84rem; }
+.heat th { font-size: .75rem; color: #475569; padding: 4px; }
+.heat td { padding: 9px 5px; border-radius: 10px; text-align: center; font-weight: 800; }
+.heat td.hc { cursor: pointer; }
+.heat td.hc:hover { outline: 3px solid #a855f7; }
+.lg { display: inline-block; padding: 2px 8px; border-radius: 8px; margin-left: 6px; font-weight: 700; font-size: .74rem; color: #334155; }
+.fb-item { border: 2px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; font-size: .9rem; }

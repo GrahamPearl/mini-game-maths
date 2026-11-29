@@ -1,7 +1,10 @@
 // Rabbit's Math Quest · Classroom Server (no dependencies)
 // Run with:  node server.js      (Node 14 or newer)
 // Students open  http://<teacher-computer-ip>:3000  in their browsers.
-// Keep index.html in the same folder as this file. Put reward music (mp3/ogg/wav) in a folder called music next to it. Data is saved to class_data.json.
+//
+// Folder layout (keep it together):
+//   server.js   index.html   css/*.css   js/*.js   [vendor/]   [music/]
+// Put reward music (mp3/ogg/wav) in the "music" folder. Data is saved to class_data.json.
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const AUDIO = { '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.webm': 'audio/webm' };
 const MUSIC = path.join(__dirname, 'music'); // put reward tracks here
@@ -9,6 +12,32 @@ const PORT = process.env.PORT || 3000, DATA = path.join(__dirname, 'class_data.j
 let db = { roster: null, results: {} };
 try { db = { ...db, ...JSON.parse(fs.readFileSync(DATA, 'utf8')) }; } catch (e) {}
 const save = () => fs.writeFile(DATA, JSON.stringify(db), () => {});
+
+// ---- Static assets: /css/*, /js/*, /vendor/* ----
+const STATIC = {
+  '/css/': { dir: 'css', type: 'text/css; charset=utf-8', ext: '.css' },
+  '/js/': { dir: 'js', type: 'application/javascript; charset=utf-8', ext: '.js' },
+  '/vendor/': { dir: 'vendor', type: 'application/javascript; charset=utf-8', ext: '.js' }
+};
+function serveStatic(res, rule, urlPath) {
+  let name;
+  try { name = decodeURIComponent(urlPath.slice(urlPath.indexOf('/', 1) + 1)); } catch (e) { name = ''; }
+  const base = path.join(__dirname, rule.dir), file = path.join(base, path.basename(name)); // basename blocks ../ tricks
+  if (path.extname(file).toLowerCase() !== rule.ext) { res.writeHead(404); return res.end(); }
+  fs.readFile(file, (e, b) => {
+    if (e) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': rule.type, 'Cache-Control': 'no-cache' });
+    res.end(b);
+  });
+}
+// List of files the service worker should pre-cache for offline use
+function precacheList() {
+  const out = ['./', './index.html'];
+  ['css', 'js'].forEach(d => {
+    try { fs.readdirSync(path.join(__dirname, d)).sort().forEach(f => out.push(`./${d}/${f}`)); } catch (e) {}
+  });
+  return out;
+}
 
 const players = new Map(), duels = new Map(); let seq = 1;
 const send = (res, ev, data) => { try { res.write(`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`); } catch (e) {} };
@@ -78,13 +107,15 @@ http.createServer(async (req, res) => {
     return;
   }
   const PWA = {
-    '/manifest.webmanifest': ['application/manifest+json', JSON.stringify({ name: "Rabbit's Math Quest", short_name: 'Math Quest', start_url: '/', display: 'standalone', background_color: '#e0f2fe', theme_color: '#f97316', icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }] })],
-    '/icon.svg': ['image/svg+xml', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#f97316"/><text x="50" y="68" font-size="56" text-anchor="middle">🐰</text></svg>'],
-    '/sw.js': ['application/javascript', "const V='rmq-v1';self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(['./','./index.html'])));self.skipWaiting();});self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x))))));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.pathname.startsWith('/api')||u.pathname==='/events')return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r;}).catch(()=>caches.match(e.request)));});"]
+    '/manifest.webmanifest': () => ['application/manifest+json', JSON.stringify({ name: "Rabbit's Math Quest", short_name: 'Math Quest', start_url: '/', display: 'standalone', background_color: '#e0f2fe', theme_color: '#f97316', icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }] })],
+    '/icon.svg': () => ['image/svg+xml', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#f97316"/><text x="50" y="68" font-size="56" text-anchor="middle">🐰</text></svg>'],
+    // Network-first service worker; pre-caches index.html plus every file in css/ and js/ (list is built on each request)
+    '/sw.js': () => ['application/javascript', "const V='rmq-v2';self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(" + JSON.stringify(precacheList()) + ")));self.skipWaiting();});self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x))))));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.pathname.startsWith('/api')||u.pathname==='/events')return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r;}).catch(()=>caches.match(e.request)));});"]
   };
-  if (req.method === 'GET' && PWA[p]) { res.writeHead(200, { 'Content-Type': PWA[p][0] }); return res.end(PWA[p][1]); }
-  if (req.method === 'GET' && p.startsWith('/vendor/')) {   // optional: put xlsx.full.min.js in a "vendor" folder for offline Excel upload
-    return fs.readFile(path.join(__dirname, 'vendor', path.basename(p)), (e, b) => { res.writeHead(e ? 404 : 200, { 'Content-Type': 'application/javascript' }); res.end(e ? '' : b); });
+  if (req.method === 'GET' && PWA[p]) { const [type, text] = PWA[p](); res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' }); return res.end(text); }
+  if (req.method === 'GET') {
+    const key = Object.keys(STATIC).find(k => p.startsWith(k));
+    if (key) return serveStatic(res, STATIC[key], p);
   }
   if (req.method === 'GET' && p === '/api/music') {
     return fs.readdir(MUSIC, (e, f) => json(res, (f || []).filter(n => AUDIO[path.extname(n).toLowerCase()]).map(n => ({ title: n.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '), url: 'music/' + n }))));
